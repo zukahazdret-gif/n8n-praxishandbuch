@@ -1,0 +1,195 @@
+{
+  "id": "kap16speichern01",
+  "name": "Kap16 Wissen speichern",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "8993de3d-e34f-50f7-9c27-689362657219",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"dokumente\": [\n    {\n      \"datei\": \"garantie-service.md\",\n      \"text\": \"# Garantie und Service: Schreinerei Holzer GmbH\\n\\nHier findest du, was nach der Lieferung gilt: Garantie, Mängel, Termine und Pflege. Stand: Januar 2027.\\n\\n## Garantie\\n\\nAuf unsere Arbeit und das verwendete Material gewähren wir zwei Jahre Garantie ab der Abnahme. Für Möbel aus unserer eigenen Werkstatt verlängert sich die Garantie auf fünf Jahre.\\n\\n## Mängel melden\\n\\nEntdeckst du einen Mangel, meldest du ihn innerhalb von 10 Tagen nach der Entdeckung schriftlich, am besten per E-Mail mit Fotos. Wir melden uns innerhalb von zwei Arbeitstagen und vereinbaren einen Termin. Nicht unter die Garantie fallen normale Abnutzung, Schäden durch falsche Pflege oder Nässe sowie Veränderungen durch Dritte.\\n\\n## Lieferzeiten\\n\\nFür Möbel nach Maß rechnen wir mit 8 bis 12 Wochen ab der Freigabe der Pläne. Reparaturen erledigen wir in der Regel innerhalb von 10 Arbeitstagen.\\n\\n## Termine verschieben\\n\\nEinen vereinbarten Termin kannst du bis 48 Stunden vorher kostenlos verschieben. Sagst du später ab oder bist du beim Termin nicht da, verrechnen wir eine Ausfallpauschale von 80 Franken.\\n\\n## Pflege\\n\\nMassivholz ölst du am besten einmal im Jahr. Unser Pflegeset mit Öl, Tuch und Anleitung kostet 39 Franken. Lackierte Flächen reinigst du nur feucht, ohne scharfe Putzmittel.\\n\\n## Öffnungszeiten der Werkstatt\\n\\nDie Werkstatt ist von Montag bis Freitag von 7.00 bis 12.00 Uhr und von 13.00 bis 17.00 Uhr geöffnet. Am Samstag ist sie geschlossen.\"\n    },\n    {\n      \"datei\": \"hausordnung.md\",\n      \"text\": \"# Hausordnung Wohnhaus Lindenweg 8\\n\\nDiese Hausordnung gilt für alle Mieterinnen und Mieter sowie ihre Gäste. Sie ist Bestandteil des Mietvertrags. Fragen beantwortet die Verwaltung Brändli Immobilien.\\n\\n## Ruhezeiten\\n\\nVon 12 bis 13 Uhr gilt Mittagsruhe, von 22 bis 7 Uhr Nachtruhe. In diesen Zeiten sind laute Tätigkeiten wie Bohren, Hämmern, Staubsaugen oder laute Musik nicht erlaubt. An Sonn- und Feiertagen sind laute Arbeiten den ganzen Tag untersagt.\\n\\n## Waschküche\\n\\nFür die Waschküche hängt ein Plan im Eingang. Jede Wohnung hat einen festen Waschtag. Wer tauschen möchte, spricht sich direkt mit der anderen Wohnung ab. Die Waschküche ist bis 21 Uhr zu verlassen. Nach dem Waschen reinigst du das Flusensieb des Tumblers und wischst den Boden trocken.\\n\\n## Velos und Kinderwagen\\n\\nVelos, Kinderwagen und Trottinetts gehören in den Velokeller im Untergeschoss. Im Treppenhaus und vor den Wohnungstüren dürfen keine Gegenstände stehen, weil sie den Fluchtweg versperren.\\n\\n## Kehricht und Recycling\\n\\nHauskehricht kommt nur in offiziellen Gebührensäcken in den Container beim Eingang. Die Abfuhr ist jeden Mittwoch. Grüngut wird alle zwei Wochen am Dienstag abgeholt. Karton stellst du gebündelt am ersten Freitag im Monat an die Straße.\\n\\n## Grillieren\\n\\nAuf den Balkonen sind nur Elektro- und Gasgrills erlaubt. Mit Holzkohle grillierst du ausschließlich an der Grillstelle im Garten. Nimm dabei Rücksicht auf die Nachbarn und lösche die Glut vollständig.\\n\\n## Haustiere\\n\\nKatzen und Kleintiere sind erlaubt. Für Hunde braucht es eine schriftliche Zustimmung der Verwaltung.\\n\\n## Schlüssel\\n\\nEinen verlorenen Schlüssel meldest du sofort der Verwaltung. Ein Ersatzschlüssel für die Schließanlage kostet 85 Franken.\"\n    },\n    {\n      \"datei\": \"preisliste-schreinerei.md\",\n      \"text\": \"# Preisliste 2027: Schreinerei Holzer GmbH\\n\\nGültig ab 1. Januar 2027. Alle Preise in Franken, zuzüglich Mehrwertsteuer.\\n\\n## Arbeitszeit\\n\\nDie Stunde eines Schreiners kostet 95 Franken, die Stunde eines Lernenden 55 Franken. Abgerechnet wird nach angefangener Viertelstunde. Arbeiten am Samstag kosten 25 Prozent Zuschlag. Für Notfalleinsätze außerhalb der Arbeitszeit berechnen wir 50 Prozent Zuschlag.\\n\\n## Anfahrt\\n\\nInnerhalb von 15 Kilometern ab Werkstatt verrechnen wir eine Anfahrtspauschale von 45 Franken. Für jeden weiteren Kilometer kommen 1.20 Franken dazu, gerechnet für die einfache Strecke.\\n\\n## Kleinreparaturen\\n\\nFür kleine Reparaturen bei dir zu Hause, die höchstens eine Stunde dauern, gilt eine Pauschale von 140 Franken. Die Anfahrt innerhalb von 15 Kilometern ist darin enthalten. Dauert die Arbeit länger, rechnen wir ab der zweiten Stunde nach Aufwand ab.\\n\\n## Kostenvoranschlag\\n\\nEin Kostenvoranschlag ist kostenlos, solange der Auftrag voraussichtlich unter 5 000 Franken liegt. Für größere Aufträge kostet er 150 Franken. Erteilst du uns danach den Auftrag, rechnen wir diesen Betrag vollständig an.\\n\\n## Material und Entsorgung\\n\\nHolz, Beschläge und Kleinmaterial verrechnen wir zu Tagespreisen. Alte Möbel und Bauteile entsorgen wir auf Wunsch für 60 Franken pro angefangenen Kubikmeter.\\n\\n## Zahlungsbedingungen\\n\\nUnsere Rechnungen sind innerhalb von 30 Tagen ohne Abzug zahlbar. Bezahlst du innerhalb von 10 Tagen, darfst du 2 Prozent Skonto abziehen. Bei Aufträgen über 10 000 Franken verlangen wir eine Anzahlung von 30 Prozent bei Auftragserteilung.\"\n    },\n    {\n      \"datei\": \"vereins-faq.md\",\n      \"text\": \"# Häufige Fragen: Velo-Club Aaretal\\n\\nDiese Seite beantwortet die Fragen, die uns neue und bisherige Mitglieder am häufigsten stellen. Stand: Januar 2027. Bei Unklarheiten hilft der Vorstand über das Kontaktformular auf der Website weiter.\\n\\n## Mitglied werden\\n\\nWer Mitglied werden möchte, füllt das Anmeldeformular auf der Website aus oder gibt es im Clublokal im Schachen ab. Vor dem Eintritt darfst du an zwei Probetrainings kostenlos und unverbindlich teilnehmen. Bring dazu ein verkehrstaugliches Velo und einen Helm mit. Über die Aufnahme entscheidet der Vorstand an seiner nächsten Sitzung.\\n\\n## Beiträge\\n\\nDer Jahresbeitrag beträgt für Erwachsene 90 Franken, für Jugendliche bis 18 Jahre 40 Franken und für Familien 180 Franken. Neue Mitglieder zahlen einmalig eine Eintrittsgebühr von 20 Franken. Die Beitragsrechnung kommt im Februar per E-Mail und ist bis zum 31. März zu bezahlen.\\n\\n## Austritt\\n\\nDer Austritt ist jeweils auf Ende Jahr möglich. Die Kündigung muss bis zum 30. September schriftlich beim Vorstand eingehen, per Brief oder E-Mail. Wer später kündigt, schuldet den vollen Beitrag für das folgende Jahr.\\n\\n## Trainings und Ausfahrten\\n\\nAm Dienstag um 18.30 Uhr startet das Rennvelo-Training beim Clublokal im Schachen. Am Donnerstag um 18.00 Uhr fährt die Mountainbike-Gruppe ab dem Parkplatz Waldhaus. Von Mai bis September gibt es zusätzlich jeden Samstag um 9.00 Uhr eine gemütliche Ausfahrt für alle. Bei unsicherem Wetter entscheidet die Trainingsleitung bis 16 Uhr in der Chatgruppe, ob das Training stattfindet.\\n\\nAn allen Clubausfahrten gilt Helmpflicht. Wer ohne Helm erscheint, kann nicht mitfahren.\\n\\n## Versicherung\\n\\nDie Unfallversicherung ist Sache jedes Mitglieds. Der Club hat eine Haftpflichtversicherung für seine eigenen Anlässe, sie ersetzt aber keine private Haftpflichtversicherung.\\n\\n## Clubbekleidung\\n\\nDas Clubtrikot kostet 75 Franken, die Hose 85 Franken. Bestellt wird zweimal im Jahr, im März und im September. Die Lieferung dauert etwa sechs Wochen.\\n\\n## Helfereinsatz\\n\\nJedes erwachsene Mitglied leistet pro Jahr einen Helfereinsatz von vier Stunden am Aaretal-Rennen im Juni. Wer keinen Einsatz leistet, zahlt eine Ersatzabgabe von 50 Franken.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "8b3779f7-ff02-5661-b73a-a78d849350ab",
+      "name": "Dokumente",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "dokumente",
+        "options": {}
+      },
+      "id": "93f15ad4-f434-5039-ba6e-b96eb7650027",
+      "name": "Einzeln",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kap16_wissen"
+        },
+        "clearStore": true
+      },
+      "id": "4362e1b5-dabd-585e-bf51-829cc7aacd1a",
+      "name": "Wissen speichern",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "bge-m3"
+      },
+      "id": "41cdef5b-cfe8-53c4-aaf2-c6f7b301b64e",
+      "name": "Embeddings Ollama",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        600,
+        220
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.text }}",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "datei",
+                "value": "={{ $json.datei }}"
+              }
+            ]
+          }
+        },
+        "textSplittingMode": "custom"
+      },
+      "id": "7a29289f-920c-58e5-bfc7-26d2b4e3dd72",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        760,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 600,
+        "chunkOverlap": 100,
+        "options": {}
+      },
+      "id": "af5d913c-1ecf-5a01-bf8b-697bff25bb29",
+      "name": "Recursive Character Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        860,
+        440
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Dokumente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dokumente": {
+      "main": [
+        [
+          {
+            "node": "Einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einzeln": {
+      "main": [
+        [
+          {
+            "node": "Wissen speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Wissen speichern",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Wissen speichern",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

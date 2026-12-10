@@ -1,0 +1,133 @@
+{
+  "id": "kap14chainparse1",
+  "name": "Kap 14 Chain mit Structured Output Parser",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "873a918b-716a-51a9-b68b-84099acd1b6d",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"anfrage\": \"Guten Tag, hier ist Markus Brunner von der Brunner Treuhand AG in Aarau. Im Sitzungszimmer klemmen zwei Fenster, eines geht gar nicht mehr zu. Wir möchten außerdem sechs alte Fenster im Büro ersetzen lassen. Können Sie am 14. Januar 2027 für eine Besichtigung vorbeikommen? Sie erreichen mich unter 062 555 12 34. Vielen Dank, Markus Brunner\"\n}",
+        "options": {}
+      },
+      "id": "63145c00-e153-50bd-954b-12960ce9e38d",
+      "name": "Anfrage",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Ordne diese Kundenanfrage ein. Nenne das Anliegen in einem Satz, die Dringlichkeit und ob ein Rückruf nötig ist.\n\n{{ $json.anfrage }}",
+        "hasOutputParser": true
+      },
+      "id": "e0ca5cf3-a42a-5c50-addf-d26752c634d6",
+      "name": "Anfrage einordnen",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0,
+          "think": false
+        }
+      },
+      "id": "d1a44319-5c86-51f9-975e-6243367c4bd4",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        440,
+        240
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"anliegen\": { \"type\": \"string\" },\n    \"dringlichkeit\": {\n      \"type\": \"string\",\n      \"enum\": [\"hoch\", \"mittel\", \"niedrig\"]\n    },\n    \"rueckruf\": { \"type\": \"boolean\" }\n  },\n  \"required\": [\"anliegen\", \"dringlichkeit\"]\n}"
+      },
+      "id": "63e4d64d-b567-51cb-bf63-820e9e8bac66",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        660,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Anfrage einordnen",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Anfrage einordnen",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Anfrage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anfrage": {
+      "main": [
+        [
+          {
+            "node": "Anfrage einordnen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

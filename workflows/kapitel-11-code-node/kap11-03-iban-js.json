@@ -1,0 +1,100 @@
+{
+  "id": "kap11ibanjs00001",
+  "name": "Kap11 03 IBAN prüfen (JavaScript, je Item)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "5f98ee9b-9deb-5ca5-8591-ea980fcd5dcd",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"konten\": [\n    {\n      \"name\": \"Anna Keller\",\n      \"iban\": \"CH35 0000 0123 4567 8901 2\"\n    },\n    {\n      \"name\": \"Bruno Meier\",\n      \"iban\": \"DE50 0000 0000 0123 4567 89\"\n    },\n    {\n      \"name\": \"Carla Rossi\",\n      \"iban\": \"ch3500000123456789102\"\n    },\n    {\n      \"name\": \"Emil Brunner\",\n      \"iban\": \"12345\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "53f84383-844d-520b-aad2-e2d5d27b0527",
+      "name": "Konten",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "konten",
+        "include": "noOtherFields",
+        "options": {}
+      },
+      "id": "ba0a29f7-52ed-5c7c-b7c7-97603e2d99bd",
+      "name": "Aufteilen",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// IBAN prüfen: Prüfziffer nach ISO 13616 (Modulo 97)\nconst iban = String($json.iban ?? '')\n  .replace(/\\s+/g, '')\n  .toUpperCase();\nlet gueltig = false;\nif (/^[A-Z]{2}\\d{2}[A-Z0-9]+$/.test(iban)) {\n  const umgestellt = iban.slice(4) + iban.slice(0, 4);\n  const ziffern = umgestellt.replace(/[A-Z]/g,\n    (b) => String(b.charCodeAt(0) - 55));\n  gueltig = BigInt(ziffern) % 97n === 1n;\n}\nreturn {\n  json: { ...$json, iban_bereinigt: iban, gueltig },\n};",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "c977bb60-735c-5d77-b5b0-27b89abfe8ae",
+      "name": "IBAN prüfen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Konten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konten": {
+      "main": [
+        [
+          {
+            "node": "Aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufteilen": {
+      "main": [
+        [
+          {
+            "node": "IBAN prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

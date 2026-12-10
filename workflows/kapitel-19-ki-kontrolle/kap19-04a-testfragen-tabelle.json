@@ -1,0 +1,147 @@
+{
+  "id": "kap19testfragen1",
+  "name": "Kap19 Testfragen anlegen",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "6d1f7e2b-19a1-4c2b-9d04-0a19c0de0001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "Kap19 Testfragen",
+        "columns": {
+          "column": [
+            {
+              "name": "frage",
+              "type": "string"
+            },
+            {
+              "name": "erwartet",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d04-0a19c0de0002",
+      "name": "Tabelle anlegen",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  { json: { frage: 'Wie viele FS-200 sind an Lager?', erwartet: '14' } },\n  { json: { frage: 'Wie viele FS-210 sind an Lager?', erwartet: '0' } },\n  { json: { frage: 'Wie viele TG-35 sind an Lager?', erwartet: '3' } }\n];"
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d04-0a19c0de0003",
+      "name": "Testfragen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Kap19 Testfragen"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "frage",
+              "displayName": "frage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "erwartet",
+              "displayName": "erwartet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d04-0a19c0de0004",
+      "name": "Zeilen speichern",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Tabelle anlegen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tabelle anlegen": {
+      "main": [
+        [
+          {
+            "node": "Testfragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Testfragen": {
+      "main": [
+        [
+          {
+            "node": "Zeilen speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -1,0 +1,76 @@
+{
+  "id": "kap06webhookletz",
+  "name": "Kap06 Webhook Auftragsstatus",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "kap06-status",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "id": "76dd4271-354a-5fe6-aefb-16806f6530cc",
+      "name": "Status abfragen",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "2eed5d8b-fa76-5db3-ae42-0c37273e248d"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "95aa36de-33ed-5fea-bc17-df0613e4e081",
+              "name": "auftrag",
+              "value": "={{ $json.query.nr }}",
+              "type": "string"
+            },
+            {
+              "id": "e388d4e0-9492-550b-8f11-2f400b14b9e5",
+              "name": "status",
+              "value": "in Arbeit",
+              "type": "string"
+            },
+            {
+              "id": "abd6d388-1ba2-502d-8aec-0525820307fa",
+              "name": "geantwortet_um",
+              "value": "={{ $now.toFormat('dd.MM.yyyy HH:mm') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c9233f93-eb5c-525b-ae3a-b5c439d12dc7",
+      "name": "Antwort bauen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Status abfragen": {
+      "main": [
+        [
+          {
+            "node": "Antwort bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

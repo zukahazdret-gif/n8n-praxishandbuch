@@ -1,0 +1,212 @@
+{
+  "id": "kap17wzqwen4b001",
+  "name": "Kap17 Werkzeugtest qwen3.5:4b",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f3e81de9-b17b-5f92-8ac6-f7c6874ebb58",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"laeufe\": [\n    {\n      \"id\": \"A1\",\n      \"aufgabe\": \"Wie viele Ordner A4 haben wir am Lager, und was sind sie zusammen wert?\",\n      \"lauf\": 1\n    },\n    {\n      \"id\": \"A2\",\n      \"aufgabe\": \"Ein Kunde bezahlt eine Rechnung über 2480 Franken mit 2 Prozent Skonto. Wie viel überweist er?\",\n      \"lauf\": 1\n    },\n    {\n      \"id\": \"A3\",\n      \"aufgabe\": \"Wofür steht die Abkürzung MWST?\",\n      \"lauf\": 1\n    },\n    {\n      \"id\": \"A1\",\n      \"aufgabe\": \"Wie viele Ordner A4 haben wir am Lager, und was sind sie zusammen wert?\",\n      \"lauf\": 2\n    },\n    {\n      \"id\": \"A2\",\n      \"aufgabe\": \"Ein Kunde bezahlt eine Rechnung über 2480 Franken mit 2 Prozent Skonto. Wie viel überweist er?\",\n      \"lauf\": 2\n    },\n    {\n      \"id\": \"A3\",\n      \"aufgabe\": \"Wofür steht die Abkürzung MWST?\",\n      \"lauf\": 2\n    },\n    {\n      \"id\": \"A1\",\n      \"aufgabe\": \"Wie viele Ordner A4 haben wir am Lager, und was sind sie zusammen wert?\",\n      \"lauf\": 3\n    },\n    {\n      \"id\": \"A2\",\n      \"aufgabe\": \"Ein Kunde bezahlt eine Rechnung über 2480 Franken mit 2 Prozent Skonto. Wie viel überweist er?\",\n      \"lauf\": 3\n    },\n    {\n      \"id\": \"A3\",\n      \"aufgabe\": \"Wofür steht die Abkürzung MWST?\",\n      \"lauf\": 3\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "01a612e6-88c0-5567-9178-47d0504df70e",
+      "name": "Aufgaben",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "laeufe",
+        "options": {}
+      },
+      "id": "fcce6ed1-025d-530a-b7cb-c6df70b49ed6",
+      "name": "Je Aufgabe",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.aufgabe }}",
+        "options": {
+          "systemMessage": "Du bist der Büroassistent der Holzer GmbH. Antworte kurz auf Deutsch. Lagerbestände und Stückpreise holst du immer mit dem Werkzeug lager. Rechne nie im Kopf, sondern immer mit dem Werkzeug Calculator.",
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "9ddeb6b6-02d0-5e46-b849-fa65b3817896",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        660,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0,
+          "numCtx": 8192
+        }
+      },
+      "id": "f4afffe9-9fc5-5a8f-96e8-4808578c8f45",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        520,
+        220
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "57afedcc-e2c9-527a-9448-04a67178c81f",
+      "name": "Calculator",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        680,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Liefert Lagerbestand und Stückpreis zu einem Artikel, z. B. Ordner A4.",
+        "language": "javaScript",
+        "jsCode": "const lager = {\n  'ordner a4': { name: 'Ordner A4', stueck: 37, preis: 4.85 },\n  'druckerpapier a4': { name: 'Druckerpapier A4', stueck: 12, preis: 6.9 },\n  'toner schwarz': { name: 'Toner schwarz', stueck: 3, preis: 89 }\n};\nconst q = String(query.artikel || '').toLowerCase().trim();\nconst key = Object.keys(lager).find(k =>\n  k === q || k.includes(q) || q.includes(k.split(' ')[0]));\nif (!key) return 'Artikel ' + q + ' nicht gefunden.';\nconst a = lager[key];\nreturn a.name + ': ' + a.stueck + ' Stück am Lager, Stückpreis '\n  + a.preis.toFixed(2) + ' Franken.';",
+        "specifyInputSchema": true,
+        "schemaType": "fromJson",
+        "jsonSchemaExample": "{\n  \"artikel\": \"Ordner A4\"\n}"
+      },
+      "id": "0410eee8-7206-5ff1-8504-77b29eb3cf7c",
+      "name": "lager",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        840,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Bewertet jeden Lauf: richtige Werkzeuge benutzt, richtige Zahl bzw. richtiges Wort?\nconst erwartet = {\n  A1: { werkzeuge: ['lager', 'calculator'], zahl: '179.45' },\n  A2: { werkzeuge: ['calculator'], zahl: '2430.4' },\n  A3: { werkzeuge: [], wort: 'mehrwertsteuer' },\n};\nconst eingaben = $('Je Aufgabe').all();\nconst zeilen = $input.all().map((it, i) => {\n  const a = eingaben[i].json;\n  const e = erwartet[a.id];\n  const schritte = it.json.intermediateSteps || [];\n  const benutzt = schritte.map(s => String(s.action && s.action.tool).toLowerCase());\n  const text = String(it.json.output ?? it.json.error ?? '');\n  const norm = text.replace(/[\\s'’ ]/g, '').replace(/,/g, '.').toLowerCase();\n  const antwortOk = e.zahl ? norm.includes(e.zahl) : norm.includes(e.wort);\n  const werkzeugOk = e.werkzeuge.length === 0\n    ? benutzt.length === 0\n    : e.werkzeuge.every(w => benutzt.includes(w));\n  return { aufgabe: a.id, lauf: a.lauf, benutzt, werkzeugOk, antwortOk,\n    richtig: werkzeugOk && antwortOk, fehler: it.json.error ? true : false,\n    antwort: text.slice(0, 300) };\n});\nconst summe = {};\nfor (const z of zeilen) {\n  summe[z.aufgabe] = summe[z.aufgabe] || { richtig: 0, laeufe: 0 };\n  summe[z.aufgabe].laeufe++;\n  if (z.richtig) summe[z.aufgabe].richtig++;\n}\nconst richtig = zeilen.filter(z => z.richtig).length;\nreturn [{ json: { modell: 'qwen3.5:4b', richtig,\n  von: zeilen.length, summe, zeilen } }];\n"
+      },
+      "id": "be46186f-26b2-59d7-848a-abe62ef7e0c3",
+      "name": "Auswerten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Aufgaben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufgaben": {
+      "main": [
+        [
+          {
+            "node": "Je Aufgabe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Je Aufgabe": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Auswerten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "lager": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

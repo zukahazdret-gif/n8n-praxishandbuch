@@ -1,0 +1,16 @@
+[
+ {
+  "nr": "U1",
+  "sitzung": "kap27-uebergabe",
+  "frage": "Verkauft ihr auch Kindervelos?",
+  "erwartet": [
+   "keine Angaben"
+  ]
+ },
+ {
+  "nr": "U2",
+  "sitzung": "kap27-uebergabe",
+  "frage": "Ja, bitte. Meine E-Mail ist lena.muster@example.ch",
+  "erwartet": []
+ }
+]

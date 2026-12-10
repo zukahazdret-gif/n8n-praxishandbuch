@@ -1,0 +1,54 @@
+{
+  "id": "kap08seitenschn1",
+  "name": "Kap08 Test-Schnittstelle Kunden seitenweise",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "kap08-kunden",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "id": "1c76d479-3a9d-5101-8ef8-c870898aed21",
+      "name": "Kunden",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "68237830-2f3c-57d2-a99d-de173bf5efdb"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Test-Schnittstelle: fünf Kunden, je Seite zwei\nconst kunden = [\n  { nr: 'K-101', name: 'Anna Keller' },\n  { nr: 'K-102', name: 'Bruno Meier' },\n  { nr: 'K-103', name: 'Carla Rossi' },\n  { nr: 'K-104', name: 'David Frei' },\n  { nr: 'K-105', name: 'Emil Brunner' },\n];\nconst seite = Number($input.first().json.query.page || 1);\nconst start = (seite - 1) * 2;\nreturn [{ json: { kunden: kunden.slice(start, start + 2) } }];"
+      },
+      "id": "9c57756b-f0c1-5716-a6fa-9374db722358",
+      "name": "Seite ausgeben",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Kunden": {
+      "main": [
+        [
+          {
+            "node": "Seite ausgeben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

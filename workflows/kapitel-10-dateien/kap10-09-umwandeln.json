@@ -1,0 +1,153 @@
+{
+  "id": "kap10umwandeln01",
+  "name": "Kap10 09 Convert to File und Extract from File",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "310ce3a1-8db2-5d39-99be-578ce37017f6",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"zeilen\": [\n    {\n      \"artikel\": \"Zopf\",\n      \"menge\": 14,\n      \"preis\": 6\n    },\n    {\n      \"artikel\": \"Gipfeli\",\n      \"menge\": 40,\n      \"preis\": 1.7\n    },\n    {\n      \"artikel\": \"Brötli\",\n      \"menge\": 12,\n      \"preis\": 6.05\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "a2fdc25a-14c6-526b-af33-2dd262b86d83",
+      "name": "Bestellliste",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "zeilen",
+        "include": "noOtherFields",
+        "options": {}
+      },
+      "id": "01441728-4a21-59b5-9501-d02481ce7a0c",
+      "name": "Zeilen aufteilen",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "binaryPropertyName": "data",
+        "options": {
+          "delimiter": ";",
+          "fileName": "bestellung.csv"
+        }
+      },
+      "id": "d02b2f72-5caf-56d7-8b11-3819f1ed0312",
+      "name": "Als CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "delimiter": ";"
+        },
+        "binaryPropertyName": "data"
+      },
+      "id": "510bb65f-71a7-5cad-a6d2-34efbd866796",
+      "name": "CSV wieder auslesen",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "options": {},
+        "binaryPropertyName": "data",
+        "destinationKey": "inhalt"
+      },
+      "id": "501b1c6f-b414-5652-8982-87078c5dc5b1",
+      "name": "Als Base64",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Bestellliste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellliste": {
+      "main": [
+        [
+          {
+            "node": "Zeilen aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zeilen aufteilen": {
+      "main": [
+        [
+          {
+            "node": "Als CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Als CSV": {
+      "main": [
+        [
+          {
+            "node": "CSV wieder auslesen",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Als Base64",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -1,0 +1,70 @@
+{
+  "id": "kap08geschuetzt1",
+  "name": "Kap08 Test-Schnittstelle mit Header Auth",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "kap08-geschuetzt",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "id": "653876c7-f23a-5c8a-922b-fec4ef65863f",
+      "name": "Geschützt",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "85f317e4-7286-5e36-bf6d-f1e2c05f3be6",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Kap08 X-API-Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fc3cf7ff-4a97-58e4-9e76-872beeb9525c",
+              "name": "zugang",
+              "value": "erlaubt",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "df9c7fbc-7c22-5a39-9527-6327d4c7e91d",
+      "name": "Antwort bauen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Geschützt": {
+      "main": [
+        [
+          {
+            "node": "Antwort bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -1,0 +1,83 @@
+{
+  "name": "Kap07 Edit Fields Komma",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "7ad15f6b-0511-58c0-964f-96feff3106a4",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"Vorname\": \"anna\",\n  \"Nachname\": \"keller\",\n  \"Betrag\": \"89,50\",\n  \"Newsletter\": \"ja\"\n}",
+        "options": {}
+      },
+      "id": "6687b7dc-4fe2-557b-bfc1-dd3f1630be45",
+      "name": "Formular",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2b035a0f-4b7e-5a36-a49b-bb901a26f93c",
+              "name": "betrag",
+              "value": "={{ $json.Betrag }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "87262b23-cba9-5dc6-ab78-e5199410e26d",
+      "name": "Felder setzen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Formular",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formular": {
+      "main": [
+        [
+          {
+            "node": "Felder setzen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "id": "kap07editkomma01"
+}

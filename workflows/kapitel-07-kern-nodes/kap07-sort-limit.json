@@ -1,0 +1,131 @@
+{
+  "name": "Kap07 Sort Limit",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "8d3e609f-4868-5f36-8612-2508d02a6c66",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"bestellungen\": [\n    {\n      \"nr\": 1001,\n      \"kunde\": \"Anna Keller\",\n      \"email\": \"anna@example.com\",\n      \"land\": \"CH\",\n      \"betrag\": 89.5,\n      \"status\": \"offen\",\n      \"datum\": \"2026-11-28\"\n    },\n    {\n      \"nr\": 1002,\n      \"kunde\": \"Bruno Meier\",\n      \"email\": \"bruno@example.com\",\n      \"land\": \"DE\",\n      \"betrag\": 640,\n      \"status\": \"bezahlt\",\n      \"datum\": \"2026-11-30\"\n    },\n    {\n      \"nr\": 1003,\n      \"kunde\": \"Carla Rossi\",\n      \"email\": \"carla@example.com\",\n      \"land\": \"AT\",\n      \"betrag\": 1250,\n      \"status\": \"offen\",\n      \"datum\": \"2026-12-01\"\n    },\n    {\n      \"nr\": 1004,\n      \"kunde\": \"Anna Keller\",\n      \"email\": \"anna@example.com\",\n      \"land\": \"CH\",\n      \"betrag\": 310,\n      \"status\": \"offen\",\n      \"datum\": \"2026-12-03\"\n    },\n    {\n      \"nr\": 1005,\n      \"kunde\": \"David Frei\",\n      \"email\": \"david@example.com\",\n      \"land\": \"CH\",\n      \"betrag\": 45,\n      \"status\": \"storniert\",\n      \"datum\": \"2026-12-04\"\n    },\n    {\n      \"nr\": 1006,\n      \"kunde\": \"Emil Brunner\",\n      \"email\": \"emil@example.com\",\n      \"land\": \"LI\",\n      \"betrag\": 120,\n      \"status\": \"bezahlt\",\n      \"datum\": \"2026-12-05\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "aae237ff-8373-5ece-bae5-b0dbdbe69fc6",
+      "name": "Bestellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "bestellungen",
+        "include": "noOtherFields",
+        "options": {}
+      },
+      "id": "eaa60279-4af5-5ac5-a0fa-9481e277a62d",
+      "name": "Aufteilen",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "betrag",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8e8a154e-5359-5f33-9ea4-4ad0029214d2",
+      "name": "Nach Betrag",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "maxItems": 3
+      },
+      "id": "9689a89d-52bc-5681-8d13-d9c29f409356",
+      "name": "Top 3",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        960,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Bestellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellungen": {
+      "main": [
+        [
+          {
+            "node": "Aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufteilen": {
+      "main": [
+        [
+          {
+            "node": "Nach Betrag",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nach Betrag": {
+      "main": [
+        [
+          {
+            "node": "Top 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "id": "kap07sortlimit01"
+}

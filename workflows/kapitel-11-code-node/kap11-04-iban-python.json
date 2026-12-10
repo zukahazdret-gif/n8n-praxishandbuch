@@ -1,0 +1,100 @@
+{
+  "id": "kap11ibanpython1",
+  "name": "Kap11 04 IBAN prüfen (Python, alle Items)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "975e626c-d192-5835-98aa-2089bc09a00f",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"konten\": [\n    {\n      \"name\": \"Anna Keller\",\n      \"iban\": \"CH35 0000 0123 4567 8901 2\"\n    },\n    {\n      \"name\": \"Bruno Meier\",\n      \"iban\": \"DE50 0000 0000 0123 4567 89\"\n    },\n    {\n      \"name\": \"Carla Rossi\",\n      \"iban\": \"ch3500000123456789102\"\n    },\n    {\n      \"name\": \"Emil Brunner\",\n      \"iban\": \"12345\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "945e3b27-816c-5f5f-9ece-91014391d9d6",
+      "name": "Konten",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "konten",
+        "include": "noOtherFields",
+        "options": {}
+      },
+      "id": "bd69654f-eb7a-5f20-9510-e219066d8983",
+      "name": "Aufteilen",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "ergebnis = []\nfor item in _items:\n    roh = str(item[\"json\"].get(\"iban\", \"\"))\n    iban = roh.replace(\" \", \"\").upper()\n    gueltig = False\n    if (len(iban) > 4 and iban.isascii() and iban.isalnum()\n            and iban[:2].isalpha() and iban[2:4].isdigit()):\n        umgestellt = iban[4:] + iban[:4]\n        ziffern = \"\".join(\n            str(int(z, 36)) for z in umgestellt)\n        gueltig = int(ziffern) % 97 == 1\n    ergebnis.append({\"json\": {**item[\"json\"],\n                              \"iban_bereinigt\": iban,\n                              \"gueltig\": gueltig}})\nreturn ergebnis"
+      },
+      "id": "4afcdb49-dbfa-5239-9d85-2906c13082c4",
+      "name": "IBAN prüfen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Konten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konten": {
+      "main": [
+        [
+          {
+            "node": "Aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufteilen": {
+      "main": [
+        [
+          {
+            "node": "IBAN prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

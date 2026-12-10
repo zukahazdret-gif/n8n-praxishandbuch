@@ -1,0 +1,139 @@
+{
+  "id": "kap24bildlesen01",
+  "name": "Kap24 Probe: Rechnung als Bild",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Rechnung als Bild",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Bild der Rechnung",
+              "fieldName": "rechnung",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".png,.jpg,.jpeg",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "path": "rechnung-bild"
+        }
+      },
+      "id": "c7b48bc5-d1f0-5006-860e-de4b4d50aa4e",
+      "name": "Bild hochladen",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "5c0a4b4e-24a1-4c5e-9d0f-24f0e0a24a13"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Lies die Rechnung auf dem Bild und gib die Felder zurück.",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "SystemMessagePromptTemplate",
+              "message": "Du liest Rechnungen an die Schreinerei Holzer GmbH\nin Baden. Die Schreinerei Holzer ist immer der Empfänger,\nnie der Lieferant. Lieferant ist die Firma, die die\nRechnung stellt und das Geld bekommt.\nSchreibe jedes Datum als JJJJ-MM-TT.\nSteht nur eine Zahlungsfrist in Tagen da, setze faellig\nauf null und frist_tage auf die Zahl der Tage.\niban ist das Konto, auf das wir zahlen sollen. Wird der\nBetrag per Lastschrift abgebucht, ist iban null.\nFehlt ein Wert, gib null zurück. Erfinde nichts."
+            },
+            {
+              "type": "HumanMessagePromptTemplate",
+              "messageType": "imageBinary",
+              "binaryImageDataKey": "rechnung"
+            }
+          ]
+        }
+      },
+      "id": "59a6370e-8929-5789-8fdb-faeec62a0a7c",
+      "name": "Bild lesen",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0,
+          "think": false
+        }
+      },
+      "id": "ab8c3006-2b4e-5761-8154-56aeb5c0fb22",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        200,
+        220
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"lieferant\": { \"type\": \"string\" },\n    \"rechnungsnummer\": { \"type\": \"string\" },\n    \"datum\": { \"type\": \"string\" },\n    \"faellig\": { \"type\": [\"string\", \"null\"] },\n    \"frist_tage\": { \"type\": [\"number\", \"null\"] },\n    \"netto\": { \"type\": \"number\" },\n    \"mwst\": { \"type\": \"number\",\n      \"description\": \"MWST bzw. USt als Betrag\" },\n    \"brutto\": { \"type\": \"number\" },\n    \"waehrung\": { \"type\": \"string\",\n      \"description\": \"CHF oder EUR\" },\n    \"iban\": { \"type\": [\"string\", \"null\"] }\n  },\n  \"required\": [\"lieferant\", \"rechnungsnummer\",\n    \"datum\", \"faellig\", \"frist_tage\", \"netto\",\n    \"mwst\", \"brutto\", \"waehrung\", \"iban\"]\n}"
+      },
+      "id": "3e267861-7c52-5066-ae47-ae3ccbb9dd38",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        380,
+        220
+      ]
+    }
+  ],
+  "connections": {
+    "Bild hochladen": {
+      "main": [
+        [
+          {
+            "node": "Bild lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Bild lesen",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Bild lesen",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Zurich"
+  },
+  "active": false
+}

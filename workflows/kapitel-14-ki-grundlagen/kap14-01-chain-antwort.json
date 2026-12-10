@@ -1,0 +1,115 @@
+{
+  "id": "kap14chainantw01",
+  "name": "Kap 14 Chain Antwortentwurf",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "874b266a-8786-561b-87e5-c93e27bfd17a",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"anfrage\": \"Guten Tag, hier ist Markus Brunner von der Brunner Treuhand AG in Aarau. Im Sitzungszimmer klemmen zwei Fenster, eines geht gar nicht mehr zu. Wir möchten außerdem sechs alte Fenster im Büro ersetzen lassen. Können Sie am 14. Januar 2027 für eine Besichtigung vorbeikommen? Sie erreichen mich unter 062 555 12 34. Vielen Dank, Markus Brunner\"\n}",
+        "options": {}
+      },
+      "id": "62dd4f91-7e8e-5721-af86-31c06dbcc5ee",
+      "name": "Anfrage",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Schreibe einen Antwortentwurf auf diese Kundenanfrage:\n\n{{ $json.anfrage }}",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "SystemMessagePromptTemplate",
+              "message": "Du schreibst Antworten für die Schreinerei Holzer GmbH. Antworte höflich in der Sie-Form auf Deutsch, höchstens 80 Wörter. Sage keinen Termin fest zu, sondern biete einen Rückruf an."
+            }
+          ]
+        }
+      },
+      "id": "94e195ca-41a4-5ebb-a3e5-f31d824bf5ac",
+      "name": "Antwortentwurf",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0,
+          "think": false
+        }
+      },
+      "id": "b7433434-2683-531e-bd4c-e7ea0022b3e5",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        440,
+        240
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Antwortentwurf",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Anfrage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anfrage": {
+      "main": [
+        [
+          {
+            "node": "Antwortentwurf",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

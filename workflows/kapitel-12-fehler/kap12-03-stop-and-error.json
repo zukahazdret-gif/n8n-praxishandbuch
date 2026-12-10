@@ -1,0 +1,136 @@
+{
+  "id": "kap12stoperror01",
+  "name": "Kap12 Stop and Error",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c3a91601-4aa4-5033-9f03-ffe2d41fd11b",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"nummer\": \"B-1042\",\n  \"betrag\": -5\n}",
+        "options": {}
+      },
+      "id": "4e61c650-06bf-56b5-a5c3-a062340dae55",
+      "name": "Bestellung",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "917452ef-d011-5215-806b-cff8cb869466",
+              "leftValue": "={{ $json.betrag }}",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              },
+              "rightValue": 0
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": false,
+        "options": {}
+      },
+      "id": "84a4a5e9-4fd6-56d7-a556-1621fbdd73bd",
+      "name": "Betrag gültig?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "efbd5508-d08b-5550-9f00-2017bbcce130",
+      "name": "Weiter verarbeiten",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        660,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "=Bestellung {{ $json.nummer }}: Betrag {{ $json.betrag }} ist ungültig"
+      },
+      "id": "e65a4b7b-2726-5e92-a1d9-da05f3824bbb",
+      "name": "Abbrechen",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        660,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Bestellung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellung": {
+      "main": [
+        [
+          {
+            "node": "Betrag gültig?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Betrag gültig?": {
+      "main": [
+        [
+          {
+            "node": "Weiter verarbeiten",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Abbrechen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

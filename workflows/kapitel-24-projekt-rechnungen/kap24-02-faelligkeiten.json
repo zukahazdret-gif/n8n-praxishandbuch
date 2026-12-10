@@ -1,0 +1,164 @@
+{
+  "id": "kap24faellig0001",
+  "name": "Kap24 Fälligkeiten melden",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "570df5b0-c8e0-5049-a8f8-989492442c64",
+      "name": "Werktags 7 Uhr",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        -100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d2a1a9cf-a125-53f6-ac09-ce5cd112288b",
+      "name": "Test von Hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Kap24 Rechnungen"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "bezahlt",
+              "condition": "isFalse"
+            },
+            {
+              "keyName": "faellig",
+              "condition": "lte",
+              "keyValue": "={{ $today.plus({ days: 7 }).toISO() }}"
+            }
+          ]
+        },
+        "returnAll": true,
+        "orderBy": true,
+        "orderByColumn": "faellig",
+        "orderByDirection": "ASC"
+      },
+      "id": "b3a061c9-9506-5c5e-91d7-dce36115a030",
+      "name": "Fällige suchen",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Eine Zeile je Rechnung, Überfällige markieren\nconst heute = $today.toISODate();\nconst zeilen = $input.all().map(({ json: r }) => {\n  const tag = DateTime.fromISO(r.faellig);\n  const alt = tag.toISODate() < heute\n    ? ' ÜBERFÄLLIG' : '';\n  const pruefen = r.status === 'pruefen'\n    ? ' (prüfen)' : '';\n  return tag.toFormat('dd.LL.yyyy') + alt + ': '\n    + r.lieferant + ', Nr. ' + r.rechnungsnummer\n    + ', ' + r.waehrung + ' ' + r.brutto.toFixed(2)\n    + pruefen;\n});\nreturn [{ json: { anzahl: zeilen.length,\n  liste: zeilen.join('\\n') } }];\n"
+      },
+      "id": "353c0577-3650-5fe8-a3e5-8bed4a03cc71",
+      "name": "Liste bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "n8n@holzer.example",
+        "toEmail": "buchhaltung@holzer.example",
+        "subject": "={{ $json.anzahl }} Rechnungen bald fällig",
+        "emailFormat": "text",
+        "text": "=Fällig bis {{ $today.plus({ days: 7 }).toFormat('dd.LL.yyyy') }}:\n\n{{ $json.liste }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "b36afbbd-71f9-5254-9caa-8e0b77650a84",
+      "name": "Erinnerung senden",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        0
+      ],
+      "credentials": {
+        "smtp": {
+          "name": "Kap24/25 SMTP lokal (Test)"
+        }
+      },
+      "webhookId": "5c0a4b4e-24a1-4c5e-9d0f-24f0e0a24a02"
+    }
+  ],
+  "connections": {
+    "Werktags 7 Uhr": {
+      "main": [
+        [
+          {
+            "node": "Fällige suchen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test von Hand": {
+      "main": [
+        [
+          {
+            "node": "Fällige suchen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fällige suchen": {
+      "main": [
+        [
+          {
+            "node": "Liste bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Liste bauen": {
+      "main": [
+        [
+          {
+            "node": "Erinnerung senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Zurich"
+  },
+  "active": false
+}

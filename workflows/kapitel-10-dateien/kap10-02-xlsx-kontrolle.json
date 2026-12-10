@@ -1,0 +1,76 @@
+{
+  "id": "kap10xlsxkontr01",
+  "name": "Kap10 02 XLSX zur Kontrolle einlesen",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c899fed8-5dde-5d7c-aa6b-ce2cfe143fe8",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/auswertung-november.xlsx",
+        "options": {}
+      },
+      "id": "1fec1a56-264a-5a87-a3b2-7693b1d69283",
+      "name": "XLSX lesen",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {
+          "sheetName": "November"
+        },
+        "binaryPropertyName": "data"
+      },
+      "id": "93e69d7e-70f7-52af-9ad2-3a83ee1f2b3b",
+      "name": "XLSX auslesen",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "XLSX lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "XLSX lesen": {
+      "main": [
+        [
+          {
+            "node": "XLSX auslesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

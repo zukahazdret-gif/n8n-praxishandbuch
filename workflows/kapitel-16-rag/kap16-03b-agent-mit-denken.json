@@ -1,0 +1,221 @@
+{
+  "id": "kap16agentthink1",
+  "name": "Kap16 Agent Unterlagen, Denken Standard",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "6e33dad4-6c18-5aef-aae8-56ebe888d1a9",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"fragen\": [\n    {\n      \"nr\": 1,\n      \"frage\": \"Kann ich beim Veloclub erst einmal mitfahren, bevor ich mich anmelde?\",\n      \"antwort\": [\n        \"zwei\",\n        \"Probetraining\"\n      ]\n    },\n    {\n      \"nr\": 2,\n      \"frage\": \"Bis wann muss ich kündigen, wenn ich nächstes Jahr nicht mehr im Club sein will?\",\n      \"antwort\": [\n        \"30. September\"\n      ]\n    },\n    {\n      \"nr\": 3,\n      \"frage\": \"Was kostet es, wenn ihr bei mir zu Hause eine klemmende Schublade richtet und das nur eine halbe Stunde dauert?\",\n      \"antwort\": [\n        \"140\"\n      ]\n    },\n    {\n      \"nr\": 4,\n      \"frage\": \"Gibt es einen Rabatt, wenn ich die Rechnung der Schreinerei schnell bezahle?\",\n      \"antwort\": [\n        \"2\",\n        \"10 Tag\"\n      ]\n    },\n    {\n      \"nr\": 5,\n      \"frage\": \"Zu welchen Zeiten darf ich in der Wohnung nicht bohren?\",\n      \"antwort\": [\n        \"12\",\n        \"22\"\n      ]\n    },\n    {\n      \"nr\": 6,\n      \"frage\": \"Wo stelle ich mein Fahrrad im Haus ab?\",\n      \"antwort\": [\n        \"Velokeller\"\n      ]\n    },\n    {\n      \"nr\": 7,\n      \"frage\": \"Darf ich auf dem Balkon mit Holzkohle grillen?\",\n      \"antwort\": [\n        \"Garten\"\n      ]\n    },\n    {\n      \"nr\": 8,\n      \"frage\": \"Wie lange habe ich Zeit, einen Fehler an meinem neuen Schrank zu reklamieren?\",\n      \"antwort\": [\n        \"10 Tag\"\n      ]\n    },\n    {\n      \"nr\": 9,\n      \"frage\": \"Ich kann den Montagetermin morgen früh doch nicht wahrnehmen. Kostet mich das etwas?\",\n      \"antwort\": [\n        \"80\"\n      ]\n    },\n    {\n      \"nr\": 10,\n      \"frage\": \"Wann ist die nächste Generalversammlung des Veloclubs?\",\n      \"antwort\": []\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "403f7e66-2664-54b2-a4cc-70adc375ffbf",
+      "name": "Fragen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "fragen",
+        "options": {}
+      },
+      "id": "603aaac4-844f-5029-a3ed-6923147c2e9c",
+      "name": "Je Frage",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.frage }}",
+        "options": {
+          "systemMessage": "Du beantwortest Fragen zu den Unterlagen von Velo-Club Aaretal, Schreinerei Holzer GmbH und Wohnhaus Lindenweg 8. Suche vor jeder Antwort mit dem Werkzeug Unterlagen. Antworte nur mit dem, was in den gefundenen Abschnitten steht, kurz und auf Deutsch, und nenne die Datei, aus der die Antwort stammt. Steht die Antwort nicht in den Abschnitten, sage: Dazu steht nichts in den Unterlagen.",
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "499c9bc8-0c23-5a66-a828-00734dc5e4bf",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        660,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0,
+          "numCtx": 8192
+        }
+      },
+      "id": "aebe13cb-7ffb-532c-8f3f-1a151adff188",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        560,
+        220
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Durchsucht die Unterlagen (Vereins-FAQ, Preisliste, Garantie und Service der Schreinerei, Hausordnung). Eingabe: die Frage in ganzen Worten.",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kap16_wissen"
+        },
+        "topK": 4
+      },
+      "id": "cb9af291-cf96-5274-9053-6963c063fcb4",
+      "name": "Unterlagen",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        760,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "model": "bge-m3"
+      },
+      "id": "0a43b9e3-9f46-5986-93b7-32bb08bf0379",
+      "name": "Embeddings Ollama",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        760,
+        440
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Zeigt je Frage: Werkzeug benutzt? Antwort enthält die erwarteten Angaben?\nconst fragen = $('Fragen').first().json.fragen;\nreturn $input.all().map((it, i) => {\n  const f = fragen[i];\n  const schritte = it.json.intermediateSteps || [];\n  const werkzeuge = schritte.map(s => s.action && s.action.tool);\n  const text = String(it.json.output || it.json.error || '');\n  const enthaelt = f.antwort.every(w => text.includes(w));\n  return { json: { nr: f.nr, frage: f.frage, werkzeuge, aufrufe: werkzeuge.length,\n    enthaelt_erwartetes: f.antwort.length ? enthaelt : null, antwort: text } };\n});\n"
+      },
+      "id": "50167ec2-357c-560e-a416-c3c96644ce8e",
+      "name": "Auswerten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Fragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fragen": {
+      "main": [
+        [
+          {
+            "node": "Je Frage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Je Frage": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Auswerten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unterlagen": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Unterlagen",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

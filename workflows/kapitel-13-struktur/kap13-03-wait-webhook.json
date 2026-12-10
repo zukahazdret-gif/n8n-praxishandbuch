@@ -1,0 +1,133 @@
+{
+  "id": "kap13wartewebhk1",
+  "name": "Kap13 Wait auf Webhook-Aufruf",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "34ccae34-c6a8-5552-b61f-d1345dd34a2e",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2f4002fd-ee23-546b-9fa0-abf028bf9c2d",
+              "name": "bestellung",
+              "value": "B-3001",
+              "type": "string"
+            },
+            {
+              "id": "fa1130a3-b9d9-5ab7-84b8-5c711e1410b8",
+              "name": "link",
+              "value": "={{ $execution.resumeUrl }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a387d166-1428-5812-b86c-7cfea8c0e262",
+      "name": "Freigabe anfragen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "POST",
+        "limitWaitTime": true,
+        "resumeAmount": 10,
+        "resumeUnit": "minutes",
+        "options": {}
+      },
+      "id": "a6e2454b-4247-5f7d-9967-0c0cda0c7622",
+      "name": "Auf Freigabe warten",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ],
+      "webhookId": "001854dc-953c-5376-a477-863bddb67f42"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "15c5e5e2-456e-5074-803e-5a2598180cca",
+              "name": "bestellung",
+              "value": "={{ $('Freigabe anfragen').item.json.bestellung }}",
+              "type": "string"
+            },
+            {
+              "id": "04f19919-d97d-5e5e-84b6-f185dcd32c8e",
+              "name": "entscheidung",
+              "value": "={{ $json.body.entscheidung }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1dc203c-a875-589b-b70e-5db50178161b",
+      "name": "Freigabe auswerten",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Freigabe anfragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Freigabe anfragen": {
+      "main": [
+        [
+          {
+            "node": "Auf Freigabe warten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auf Freigabe warten": {
+      "main": [
+        [
+          {
+            "node": "Freigabe auswerten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

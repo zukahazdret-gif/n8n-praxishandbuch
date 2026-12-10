@@ -1,0 +1,30 @@
+# Umgebung und Geheimnisse, NIEMALS hochladen
+.env
+.env.*
+!.env.example
+*.local
+*.local.json
+
+# Exporte mit Zugangsdaten (n8n export:credentials)
+credentials/
+*credentials*.json
+
+# Datenbanken und Laufzeitdaten von n8n
+*.sqlite
+*.sqlite3
+*.db
+.n8n/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Logs
+*.log
+
+# Editor und Betriebssystem
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

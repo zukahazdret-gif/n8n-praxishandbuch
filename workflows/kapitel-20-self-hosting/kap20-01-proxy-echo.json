@@ -1,0 +1,94 @@
+{
+  "id": "kap20proxyecho01",
+  "name": "Kap20 Proxy-Echo",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "kap20-echo",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "id": "724763e2-5784-594a-8e0a-95ef5e77fe67",
+      "name": "Echo",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "ad3871dd-0c4e-5565-be49-d09ce79417c5"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "57560f13-e712-5b98-b9c7-965c4a5090fc",
+              "name": "host",
+              "value": "={{ $json.headers.host }}",
+              "type": "string"
+            },
+            {
+              "id": "3aeb08e0-7c1f-592b-a67e-b1be0858e057",
+              "name": "x_forwarded_for",
+              "value": "={{ $json.headers['x-forwarded-for'] }}",
+              "type": "string"
+            },
+            {
+              "id": "08d5e919-3f2f-55ea-ada1-33323ed05ec6",
+              "name": "x_forwarded_proto",
+              "value": "={{ $json.headers['x-forwarded-proto'] }}",
+              "type": "string"
+            },
+            {
+              "id": "7f56230a-31cb-5618-ad90-486e7d649a0b",
+              "name": "x_forwarded_host",
+              "value": "={{ $json.headers['x-forwarded-host'] }}",
+              "type": "string"
+            },
+            {
+              "id": "51e69043-4010-519a-93c3-37a2274bd2f3",
+              "name": "webhookUrl",
+              "value": "={{ $json.webhookUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "6beaff90-c998-594c-af8c-90a2cbbfee96",
+              "name": "executionMode",
+              "value": "={{ $json.executionMode }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a9d50350-7544-52d0-aec4-f85cd712937d",
+      "name": "Was n8n sieht",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Echo": {
+      "main": [
+        [
+          {
+            "node": "Was n8n sieht",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

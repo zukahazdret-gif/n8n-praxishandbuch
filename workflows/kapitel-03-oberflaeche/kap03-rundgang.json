@@ -1,0 +1,78 @@
+{
+  "id": "kap03rundgang001",
+  "name": "Kap03 Rundgang",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "6d3f3b20-8c73-4e50-9c2e-2c6e2f9b6d01",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c3a4d0f1-1c8e-4f5f-8b72-4a3f9d2c6e01",
+              "name": "gruss",
+              "value": "Hallo n8n",
+              "type": "string"
+            },
+            {
+              "id": "c3a4d0f1-1c8e-4f5f-8b72-4a3f9d2c6e02",
+              "name": "zeit",
+              "value": "={{ $now.toFormat('dd.MM.yyyy HH:mm') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6d3f3b20-8c73-4e50-9c2e-2c6e2f9b6d02",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Rundgang\nErster Test aus Kapitel 3",
+        "height": 160,
+        "width": 300
+      },
+      "id": "6d3f3b20-8c73-4e50-9c2e-2c6e2f9b6d03",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -220
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

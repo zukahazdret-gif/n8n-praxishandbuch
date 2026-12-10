@@ -1,0 +1,102 @@
+{
+  "name": "Kap07 Remove Duplicates",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a30728f6-5eb1-5801-aa56-6cea4303bdb4",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"bestellungen\": [\n    {\n      \"nr\": 1001,\n      \"kunde\": \"Anna Keller\",\n      \"email\": \"anna@example.com\",\n      \"land\": \"CH\",\n      \"betrag\": 89.5,\n      \"status\": \"offen\",\n      \"datum\": \"2026-11-28\"\n    },\n    {\n      \"nr\": 1002,\n      \"kunde\": \"Bruno Meier\",\n      \"email\": \"bruno@example.com\",\n      \"land\": \"DE\",\n      \"betrag\": 640,\n      \"status\": \"bezahlt\",\n      \"datum\": \"2026-11-30\"\n    },\n    {\n      \"nr\": 1003,\n      \"kunde\": \"Carla Rossi\",\n      \"email\": \"carla@example.com\",\n      \"land\": \"AT\",\n      \"betrag\": 1250,\n      \"status\": \"offen\",\n      \"datum\": \"2026-12-01\"\n    },\n    {\n      \"nr\": 1004,\n      \"kunde\": \"Anna Keller\",\n      \"email\": \"anna@example.com\",\n      \"land\": \"CH\",\n      \"betrag\": 310,\n      \"status\": \"offen\",\n      \"datum\": \"2026-12-03\"\n    },\n    {\n      \"nr\": 1005,\n      \"kunde\": \"David Frei\",\n      \"email\": \"david@example.com\",\n      \"land\": \"CH\",\n      \"betrag\": 45,\n      \"status\": \"storniert\",\n      \"datum\": \"2026-12-04\"\n    },\n    {\n      \"nr\": 1006,\n      \"kunde\": \"Emil Brunner\",\n      \"email\": \"emil@example.com\",\n      \"land\": \"LI\",\n      \"betrag\": 120,\n      \"status\": \"bezahlt\",\n      \"datum\": \"2026-12-05\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "9744361c-a516-5255-89e7-edacc1358f35",
+      "name": "Bestellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "bestellungen",
+        "include": "noOtherFields",
+        "options": {}
+      },
+      "id": "e9481ac3-64cf-555d-89b0-9dca4a7da6d5",
+      "name": "Aufteilen",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeDuplicateInputItems",
+        "compare": "selectedFields",
+        "fieldsToCompare": "email",
+        "options": {}
+      },
+      "id": "6ba6d416-2c3c-5213-ae0c-78ed0d21ac72",
+      "name": "Jeder Kunde einmal",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Bestellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellungen": {
+      "main": [
+        [
+          {
+            "node": "Aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufteilen": {
+      "main": [
+        [
+          {
+            "node": "Jeder Kunde einmal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "id": "kap07duplikate01"
+}

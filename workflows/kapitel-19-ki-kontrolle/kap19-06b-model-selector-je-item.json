@@ -1,0 +1,266 @@
+{
+  "id": "kap19modelwahl02",
+  "name": "Kap19 Model Selector je Item",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "6d1f7e2b-19a1-4c2b-9d07-0a19c0de0001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  { json: { stufe: 'einfach', frage: 'Wie viel ist 12 mal 12? Nur die Zahl.' } },\n  { json: { stufe: 'schwierig', frage: 'Erkläre in zwei Sätzen den Unterschied zwischen Massivholz und Spanplatte.' } }\n];"
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d07-0a19c0de0002",
+      "name": "Fragen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.frage }}"
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d07-0a19c0de0003",
+      "name": "Antwort",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "numberInputs": 2,
+        "rules": {
+          "rule": [
+            {
+              "modelIndex": 1,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6d1f7e2b-19a1-4c2b-9d07-0a19c0de0010",
+                    "leftValue": "={{ $json.stufe }}",
+                    "rightValue": "einfach",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "modelIndex": 2,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6d1f7e2b-19a1-4c2b-9d07-0a19c0de0011",
+                    "leftValue": "={{ $json.stufe }}",
+                    "rightValue": "schwierig",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        }
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d07-0a19c0de0004",
+      "name": "Model Selector",
+      "type": "@n8n/n8n-nodes-langchain.modelSelector",
+      "typeVersion": 1,
+      "position": [
+        660,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:0.8b",
+        "options": {
+          "temperature": 0,
+          "think": false
+        }
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d07-0a19c0de0005",
+      "name": "Klein qwen3.5 0.8b",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        540,
+        440
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0,
+          "numCtx": 8192,
+          "think": false
+        }
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d07-0a19c0de0006",
+      "name": "Gross qwen3.5 4b",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        780,
+        440
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d07-0a19c0de0007",
+      "name": "Einzeln durchgehen",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "6d1f7e2b-19a1-4c2b-9d07-0a19c0de0008",
+      "name": "Fertig",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        660,
+        -200
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Fragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fragen": {
+      "main": [
+        [
+          {
+            "node": "Einzeln durchgehen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Model Selector": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Antwort",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Klein qwen3.5 0.8b": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Model Selector",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gross qwen3.5 4b": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Model Selector",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Einzeln durchgehen": {
+      "main": [
+        [
+          {
+            "node": "Fertig",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Antwort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Antwort": {
+      "main": [
+        [
+          {
+            "node": "Einzeln durchgehen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

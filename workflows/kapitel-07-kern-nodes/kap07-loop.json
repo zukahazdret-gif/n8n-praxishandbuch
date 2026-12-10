@@ -1,0 +1,164 @@
+{
+  "name": "Kap07 Loop Over Items",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "49273b1b-9fa6-5713-ba05-7ea326b9d117",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"bestellungen\": [\n    {\n      \"nr\": 1001,\n      \"kunde\": \"Anna Keller\",\n      \"email\": \"anna@example.com\",\n      \"land\": \"CH\",\n      \"betrag\": 89.5,\n      \"status\": \"offen\",\n      \"datum\": \"2026-11-28\"\n    },\n    {\n      \"nr\": 1002,\n      \"kunde\": \"Bruno Meier\",\n      \"email\": \"bruno@example.com\",\n      \"land\": \"DE\",\n      \"betrag\": 640,\n      \"status\": \"bezahlt\",\n      \"datum\": \"2026-11-30\"\n    },\n    {\n      \"nr\": 1003,\n      \"kunde\": \"Carla Rossi\",\n      \"email\": \"carla@example.com\",\n      \"land\": \"AT\",\n      \"betrag\": 1250,\n      \"status\": \"offen\",\n      \"datum\": \"2026-12-01\"\n    },\n    {\n      \"nr\": 1004,\n      \"kunde\": \"Anna Keller\",\n      \"email\": \"anna@example.com\",\n      \"land\": \"CH\",\n      \"betrag\": 310,\n      \"status\": \"offen\",\n      \"datum\": \"2026-12-03\"\n    },\n    {\n      \"nr\": 1005,\n      \"kunde\": \"David Frei\",\n      \"email\": \"david@example.com\",\n      \"land\": \"CH\",\n      \"betrag\": 45,\n      \"status\": \"storniert\",\n      \"datum\": \"2026-12-04\"\n    },\n    {\n      \"nr\": 1006,\n      \"kunde\": \"Emil Brunner\",\n      \"email\": \"emil@example.com\",\n      \"land\": \"LI\",\n      \"betrag\": 120,\n      \"status\": \"bezahlt\",\n      \"datum\": \"2026-12-05\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "0e0f8a21-82b9-50f8-9a70-9185f46534e0",
+      "name": "Bestellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "bestellungen",
+        "include": "noOtherFields",
+        "options": {}
+      },
+      "id": "a94f1883-5c6f-556a-a627-264fe349b8c3",
+      "name": "Aufteilen",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 2,
+        "options": {}
+      },
+      "id": "60f38b98-54c2-52e5-bb4b-2c0684cc30c5",
+      "name": "In Paketen",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1410c97-abca-5b74-9bbc-7f17e6b5f3ef",
+              "name": "paket",
+              "value": "={{ $runIndex + 1 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "id": "a604d587-7f6d-59c3-b594-43d297f1f9b7",
+      "name": "Paket markieren",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "48281b8a-a4af-53ce-be7e-f0363198025e",
+      "name": "Fertig",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Bestellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellungen": {
+      "main": [
+        [
+          {
+            "node": "Aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufteilen": {
+      "main": [
+        [
+          {
+            "node": "In Paketen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "In Paketen": {
+      "main": [
+        [
+          {
+            "node": "Fertig",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Paket markieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paket markieren": {
+      "main": [
+        [
+          {
+            "node": "In Paketen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "id": "kap07loopbatch01"
+}

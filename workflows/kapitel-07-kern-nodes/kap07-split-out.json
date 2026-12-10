@@ -1,0 +1,76 @@
+{
+  "name": "Kap07 Split Out",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "118ca2b6-ac97-5b85-aca2-412a2820cd6c",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"nr\": 1003,\n  \"kunde\": \"Carla Rossi\",\n  \"positionen\": [\n    {\n      \"artikel\": \"Eichentisch\",\n      \"menge\": 1,\n      \"preis\": 1050\n    },\n    {\n      \"artikel\": \"Stuhl\",\n      \"menge\": 4,\n      \"preis\": 50\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "307d2d69-8269-549a-b354-aa833eeca79a",
+      "name": "Auftrag",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "positionen",
+        "include": "selectedOtherFields",
+        "fieldsToInclude": "nr",
+        "options": {}
+      },
+      "id": "bf4d1edd-128e-55e4-83a3-0b399067bd83",
+      "name": "Positionen aufteilen",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Auftrag",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auftrag": {
+      "main": [
+        [
+          {
+            "node": "Positionen aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "id": "kap07splitout001"
+}

@@ -1,0 +1,63 @@
+{
+  "id": "kap12fehlermeld1",
+  "name": "Kap12 Fehler melden (Error Workflow)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "28c8121e-47ae-5860-80e8-07a286be60ef",
+      "name": "Fehler aufgetreten",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ac5f735e-7001-510b-96a7-2fd6467af4b8",
+              "name": "betreff",
+              "value": "=n8n-Fehler in {{ $json.workflow.name }}",
+              "type": "string"
+            },
+            {
+              "id": "79f207f4-2ebb-540b-a125-c93184a048bf",
+              "name": "text",
+              "value": "=Node: {{ $json.execution.lastNodeExecuted }}\nMeldung: {{ $json.execution.error.message }}\nAusführung: {{ $json.execution.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2a2345a1-6d45-5cd1-ab3e-d8e544410df9",
+      "name": "Meldung bauen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Fehler aufgetreten": {
+      "main": [
+        [
+          {
+            "node": "Meldung bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

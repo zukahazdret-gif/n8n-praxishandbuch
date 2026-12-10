@@ -1,0 +1,141 @@
+{
+  "id": "kap13warteform01",
+  "name": "Kap13 Wait auf Formular",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "e0157e28-9195-5f4d-95d1-5faff92399d8",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8638e246-afac-5bf0-ad5d-f993ec2bfa78",
+              "name": "bestellung",
+              "value": "B-3002",
+              "type": "string"
+            },
+            {
+              "id": "b7583639-e7c9-5b08-9e47-02a9214c4d38",
+              "name": "link",
+              "value": "={{ $execution.resumeFormUrl }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "83d1c598-d8b3-5d8f-86bf-40319d3af5ee",
+      "name": "Freigabe anfragen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "form",
+        "formTitle": "Freigabe Bestellung",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Freigegeben von",
+              "requiredField": true
+            }
+          ]
+        },
+        "limitWaitTime": true,
+        "resumeAmount": 10,
+        "resumeUnit": "minutes",
+        "options": {}
+      },
+      "id": "77f0214e-a741-5375-ac72-b6f82ce37f57",
+      "name": "Auf Formular warten",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ],
+      "webhookId": "f6087dfd-2f89-5933-8c7a-1af9169d963f"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f371b4d5-21c9-55dc-bdf4-228cfe51f99c",
+              "name": "bestellung",
+              "value": "={{ $('Freigabe anfragen').item.json.bestellung }}",
+              "type": "string"
+            },
+            {
+              "id": "c681634f-0565-53d8-a210-79ec6660c899",
+              "name": "freigegeben_von",
+              "value": "={{ $json['Freigegeben von'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2cfaa92e-a40d-59b5-9024-82bf0729dc8c",
+      "name": "Freigabe auswerten",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Freigabe anfragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Freigabe anfragen": {
+      "main": [
+        [
+          {
+            "node": "Auf Formular warten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auf Formular warten": {
+      "main": [
+        [
+          {
+            "node": "Freigabe auswerten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

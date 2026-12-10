@@ -1,0 +1,51 @@
+{
+  "id": "kap12retryaufgeb",
+  "name": "Kap12 Retry On Fail (alle Versuche scheitern)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f34bb12d-ad63-598f-9f90-693cda8c3d33",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=http://localhost:5678/webhook/kap12-zaehler?lauf={{ $execution.id }}&erfolg_ab=9",
+        "options": {}
+      },
+      "id": "8c3620ce-c4ba-5096-8b73-20e1c5d7ade2",
+      "name": "Dienst abfragen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Dienst abfragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -1,0 +1,88 @@
+{
+  "id": "kap22langsam0001",
+  "name": "Kap22 Langsamer Auftrag",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "kap22-langsam",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "47adb169-af96-5110-804a-a58994bb9231",
+      "name": "Auftrag",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "a1d765c5-9b2b-587c-beb2-cff98d1b1e98"
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "id": "7995730c-fd31-580c-a21b-4e177dcedab8",
+      "name": "5 Sekunden arbeiten",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        0
+      ],
+      "webhookId": "64ef76dd-222f-5608-a606-5e1f1ce54288"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "61b4f951-3f63-5f6d-9c1a-1a88d3ab7299",
+              "name": "fertig",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "71354587-16f2-5b2a-880d-e561098eb642",
+      "name": "Fertig",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Auftrag": {
+      "main": [
+        [
+          {
+            "node": "5 Sekunden arbeiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5 Sekunden arbeiten": {
+      "main": [
+        [
+          {
+            "node": "Fertig",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

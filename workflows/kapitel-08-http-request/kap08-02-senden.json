@@ -1,0 +1,147 @@
+{
+  "id": "kap08senden00001",
+  "name": "Kap08 Query, Header und Body senden",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "bec457ce-bf5c-5297-8fd6-354b64c9fca4",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"artikel\": \"Eichentisch\",\n  \"menge\": 3\n}",
+        "options": {}
+      },
+      "id": "6ce9dc9c-8447-55d3-a089-631aab0073fe",
+      "name": "Bestellung",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/kap08-echo",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "quelle",
+              "value": "buch"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Kundennummer",
+              "value": "K-101"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "artikel",
+              "value": "={{ $json.artikel }}"
+            },
+            {
+              "name": "menge",
+              "value": "={{ $json.menge }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cb259c55-427d-57bb-a5f8-7d3cb5c5dea1",
+      "name": "Felder unten",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/kap08-echo",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "quelle",
+              "value": "buch"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Kundennummer",
+              "value": "K-101"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"artikel\": \"{{ $json.artikel }}\",\n  \"menge\": {{ $json.menge }}\n}",
+        "options": {}
+      },
+      "id": "e892f14a-d3c1-5717-b274-b6919f75df6c",
+      "name": "Als JSON",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Bestellung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellung": {
+      "main": [
+        [
+          {
+            "node": "Felder unten",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Als JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

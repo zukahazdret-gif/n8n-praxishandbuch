@@ -1,0 +1,123 @@
+{
+  "id": "kap27ChatZugang1",
+  "name": "Kap27 Chat-Zugang prüfen",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "authentication": "basicAuth",
+        "options": {
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "5f325c42-b511-59e4-998f-468732b2ff5c",
+      "name": "Chat mit Passwort",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "eba98d70-df2a-4dae-ad05-df75dc8a1916",
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Kap27 Chat-Zugang (Test)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "65b1b8f5-3444-5e0e-b98c-88a48f6d182a",
+              "name": "output",
+              "value": "Zugang mit Basic Auth geklappt.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ef2feceb-fba9-54e7-85f4-243cb0f7d33d",
+      "name": "Antwort Passwort",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "authentication": "n8nUserAuth",
+        "options": {
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "e96e324f-5da0-5456-b3ff-5ab4104d7d52",
+      "name": "Chat nur mit n8n-Konto",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        220
+      ],
+      "webhookId": "ca0b29c2-45af-4eed-8852-ffc36e2de102"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6203b5ef-8948-5c2f-9256-52465aed0a24",
+              "name": "output",
+              "value": "Zugang mit n8n-Konto geklappt.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4a1c3553-ce42-55e2-bbe2-9c0dcb9d3008",
+      "name": "Antwort Konto",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        220
+      ]
+    }
+  ],
+  "connections": {
+    "Chat mit Passwort": {
+      "main": [
+        [
+          {
+            "node": "Antwort Passwort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat nur mit n8n-Konto": {
+      "main": [
+        [
+          {
+            "node": "Antwort Konto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

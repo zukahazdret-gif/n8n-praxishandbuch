@@ -1,0 +1,189 @@
+{
+  "id": "kap19freigabe001",
+  "name": "Kap19 Agent mit Freigabe per E-Mail",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "6d1f7e2b-19a1-4c2b-9d01-0a19c0de0001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"anfrage\": \"Kunde K-1042 meldet eine beschädigte Lieferung. Buche ihm eine Gutschrift über CHF 80.\"\n}",
+        "options": {}
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d01-0a19c0de0002",
+      "name": "Anfrage",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.anfrage }}",
+        "options": {
+          "systemMessage": "Du bist der Büroassistent der Schreinerei Holzer GmbH. Gutschriften buchst du mit dem Werkzeug gutschrift_buchen. Wird eine Gutschrift abgelehnt, buchst du nichts und meldest, dass der Chef abgelehnt hat. Antworte kurz und auf Deutsch.",
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d01-0a19c0de0003",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0,
+          "numCtx": 8192
+        }
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d01-0a19c0de0004",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        300,
+        240
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "agent@holzer.example",
+        "toEmail": "chef@holzer.example",
+        "subject": "=Freigabe nötig: {{ $tool.name }}",
+        "message": "=Der Agent möchte dieses Werkzeug ausführen: {{ $tool.name }}\n\nEingaben:\n{{ JSON.stringify($tool.parameters) }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Freigeben",
+            "disapproveLabel": "Ablehnen"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 10,
+              "resumeUnit": "minutes"
+            }
+          }
+        }
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d01-0a19c0de0005",
+      "name": "Freigabe per E-Mail",
+      "type": "n8n-nodes-base.emailSendHitlTool",
+      "typeVersion": 2.1,
+      "position": [
+        600,
+        240
+      ],
+      "webhookId": "b8f3d0e5-19bb-4f0e-b1c2-0a19c0de0006",
+      "credentials": {
+        "smtp": {
+          "name": "Kap19 SMTP lokal (Test)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Bucht eine Gutschrift für einen Kunden. Eingaben: Kundennummer, Betrag in CHF, Grund.",
+        "language": "javaScript",
+        "jsCode": "// Test: bucht nichts, gibt nur eine Bestätigung zurück\nreturn 'Gutschrift über CHF ' + query.betrag_chf + ' für Kunde ' + query.kunde + ' gebucht (Grund: ' + query.grund + ').';",
+        "specifyInputSchema": true,
+        "schemaType": "fromJson",
+        "jsonSchemaExample": "{\n  \"kunde\": \"K-1000\",\n  \"betrag_chf\": 50,\n  \"grund\": \"Kulanz\"\n}"
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d01-0a19c0de0007",
+      "name": "gutschrift_buchen",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        600,
+        460
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Anfrage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anfrage": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "gutschrift_buchen": {
+      "ai_tool": [
+        [
+          {
+            "node": "Freigabe per E-Mail",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Freigabe per E-Mail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

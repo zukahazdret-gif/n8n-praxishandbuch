@@ -1,0 +1,63 @@
+{
+  "name": "Kap05 Zeitzone Standard",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "68935d76-781d-54f5-ac73-2976eaf7687a",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6a1d6b70-047c-5fb4-9fa5-26dc0a1c16d4",
+              "name": "zeitzone",
+              "value": "={{ $now.zoneName }}",
+              "type": "string"
+            },
+            {
+              "id": "2a37fcc7-2a42-5c0c-b8c6-72ec397fbe20",
+              "name": "uhrzeit",
+              "value": "={{ $now.toFormat('HH:mm') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "afa382c5-3063-5781-9f4c-94ac8acc7614",
+      "name": "Zeit",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Zeit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "id": "kap05zeitzonestd"
+}

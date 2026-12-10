@@ -1,0 +1,73 @@
+{
+  "id": "kap10pdfscan0001",
+  "name": "Kap10 05 PDF ohne Textebene (Scan)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "706bb699-c597-5af8-999d-5fa0db6ef557",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/rechnung-scan.pdf",
+        "options": {}
+      },
+      "id": "19999bc4-441f-528f-b950-46b9d419a499",
+      "name": "Scan lesen",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "id": "b8c6f1cc-1eb4-5608-ab2f-873a3fd286a4",
+      "name": "PDF auslesen",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Scan lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scan lesen": {
+      "main": [
+        [
+          {
+            "node": "PDF auslesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

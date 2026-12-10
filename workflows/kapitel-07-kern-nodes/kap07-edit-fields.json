@@ -1,0 +1,95 @@
+{
+  "name": "Kap07 Edit Fields",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f6858022-8dfe-5e07-8d15-b09fc1f54e02",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"Vorname\": \"anna\",\n  \"Nachname\": \"keller\",\n  \"Betrag\": \"89.50\",\n  \"Newsletter\": \"ja\"\n}",
+        "options": {}
+      },
+      "id": "ac94568e-ea5c-57ae-b151-664c90df5a03",
+      "name": "Formular",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8ec8ca3d-9e07-56e0-a3aa-f3d5dae49f65",
+              "name": "kunde.name",
+              "value": "={{ ($json.Vorname + ' ' + $json.Nachname).toTitleCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "3b27d057-ffb8-5e42-b6a3-f6da503cca99",
+              "name": "kunde.newsletter",
+              "value": "={{ $json.Newsletter === 'ja' }}",
+              "type": "boolean"
+            },
+            {
+              "id": "2b035a0f-4b7e-5a36-a49b-bb901a26f93c",
+              "name": "betrag",
+              "value": "={{ $json.Betrag }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e9ccd426-b8c6-5438-a490-5ca690877887",
+      "name": "Felder setzen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Formular",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formular": {
+      "main": [
+        [
+          {
+            "node": "Felder setzen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "id": "kap07editfields1"
+}

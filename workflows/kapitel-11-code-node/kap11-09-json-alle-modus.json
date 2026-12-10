@@ -1,0 +1,99 @@
+{
+  "id": "kap11jsonallemod",
+  "name": "Kap11 09 $json im Modus Run Once for All Items (absichtlicher Fehler)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "905d97a4-4ee7-596d-bdcb-f031e1522494",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"bestellungen\": [\n    {\n      \"nr\": 1001,\n      \"kunde\": \"Anna Keller\",\n      \"email\": \"anna@example.com\",\n      \"land\": \"CH\",\n      \"betrag\": 89.5,\n      \"status\": \"offen\",\n      \"datum\": \"2026-11-28\"\n    },\n    {\n      \"nr\": 1002,\n      \"kunde\": \"Bruno Meier\",\n      \"email\": \"bruno@example.com\",\n      \"land\": \"DE\",\n      \"betrag\": 640,\n      \"status\": \"bezahlt\",\n      \"datum\": \"2026-11-30\"\n    },\n    {\n      \"nr\": 1003,\n      \"kunde\": \"Carla Rossi\",\n      \"email\": \"carla@example.com\",\n      \"land\": \"AT\",\n      \"betrag\": 1250,\n      \"status\": \"offen\",\n      \"datum\": \"2026-12-01\"\n    },\n    {\n      \"nr\": 1004,\n      \"kunde\": \"Anna Keller\",\n      \"email\": \"anna@example.com\",\n      \"land\": \"CH\",\n      \"betrag\": 310,\n      \"status\": \"offen\",\n      \"datum\": \"2026-12-03\"\n    },\n    {\n      \"nr\": 1005,\n      \"kunde\": \"David Frei\",\n      \"email\": \"david@example.com\",\n      \"land\": \"CH\",\n      \"betrag\": 45,\n      \"status\": \"storniert\",\n      \"datum\": \"2026-12-04\"\n    },\n    {\n      \"nr\": 1006,\n      \"kunde\": \"Emil Brunner\",\n      \"email\": \"emil@example.com\",\n      \"land\": \"LI\",\n      \"betrag\": 120,\n      \"status\": \"bezahlt\",\n      \"datum\": \"2026-12-05\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "172695d4-02e0-55ed-a8f0-14104c749b15",
+      "name": "Bestellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "bestellungen",
+        "include": "noOtherFields",
+        "options": {}
+      },
+      "id": "0ab13975-dea0-5c69-9eb3-8d12a354829c",
+      "name": "Aufteilen",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { nr: $json.nr } }];"
+      },
+      "id": "fa8b1656-94f4-54c5-8f71-6cf8904f67af",
+      "name": "json im falschen Modus",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Bestellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellungen": {
+      "main": [
+        [
+          {
+            "node": "Aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufteilen": {
+      "main": [
+        [
+          {
+            "node": "json im falschen Modus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

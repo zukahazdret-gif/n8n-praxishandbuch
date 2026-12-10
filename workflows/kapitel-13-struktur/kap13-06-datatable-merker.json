@@ -1,0 +1,214 @@
+{
+  "id": "kap13merker00001",
+  "name": "Kap13 Data Table als Merker",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "be2f0a85-36bf-5828-a5e9-b7ac7a458b70",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "Kap13 Merker",
+        "columns": {
+          "column": [
+            {
+              "name": "schluessel",
+              "type": "string"
+            },
+            {
+              "name": "wert",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "id": "bf107507-4f22-587a-b078-5027856fb435",
+      "name": "Tabelle sicherstellen",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Kap13 Merker"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "schluessel",
+              "condition": "eq",
+              "keyValue": "letzter_lauf"
+            }
+          ]
+        }
+      },
+      "id": "1cd1268e-e6bd-5f1b-af60-c581e9be5a6c",
+      "name": "Letzten Lauf lesen",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "79885fcb-bfc7-51bb-89df-4d746ed6a73a",
+              "name": "vorher",
+              "value": "={{ $json.wert || 'noch kein Lauf' }}",
+              "type": "string"
+            },
+            {
+              "id": "467b2935-ff4a-5bee-adc6-ad65883a1fb8",
+              "name": "jetzt",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "803fec95-7887-5ba7-ab92-0ed6d026c3e1",
+      "name": "Vergleichen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Kap13 Merker"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "schluessel",
+              "condition": "eq",
+              "keyValue": "letzter_lauf"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "schluessel": "letzter_lauf",
+            "wert": "={{ $json.jetzt }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "schluessel",
+              "displayName": "schluessel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "wert",
+              "displayName": "wert",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "3bb65617-7b06-5493-8193-574cce04a4c6",
+      "name": "Neuen Stand merken",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Tabelle sicherstellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tabelle sicherstellen": {
+      "main": [
+        [
+          {
+            "node": "Letzten Lauf lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Letzten Lauf lesen": {
+      "main": [
+        [
+          {
+            "node": "Vergleichen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vergleichen": {
+      "main": [
+        [
+          {
+            "node": "Neuen Stand merken",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

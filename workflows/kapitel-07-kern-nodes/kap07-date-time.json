@@ -1,0 +1,138 @@
+{
+  "name": "Kap07 Date Time",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "5c612e76-b7bd-5429-bdc7-ad54832e91ba",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"bestellungen\": [\n    {\n      \"nr\": 1001,\n      \"kunde\": \"Anna Keller\",\n      \"email\": \"anna@example.com\",\n      \"land\": \"CH\",\n      \"betrag\": 89.5,\n      \"status\": \"offen\",\n      \"datum\": \"2026-11-28\"\n    },\n    {\n      \"nr\": 1002,\n      \"kunde\": \"Bruno Meier\",\n      \"email\": \"bruno@example.com\",\n      \"land\": \"DE\",\n      \"betrag\": 640,\n      \"status\": \"bezahlt\",\n      \"datum\": \"2026-11-30\"\n    },\n    {\n      \"nr\": 1003,\n      \"kunde\": \"Carla Rossi\",\n      \"email\": \"carla@example.com\",\n      \"land\": \"AT\",\n      \"betrag\": 1250,\n      \"status\": \"offen\",\n      \"datum\": \"2026-12-01\"\n    },\n    {\n      \"nr\": 1004,\n      \"kunde\": \"Anna Keller\",\n      \"email\": \"anna@example.com\",\n      \"land\": \"CH\",\n      \"betrag\": 310,\n      \"status\": \"offen\",\n      \"datum\": \"2026-12-03\"\n    },\n    {\n      \"nr\": 1005,\n      \"kunde\": \"David Frei\",\n      \"email\": \"david@example.com\",\n      \"land\": \"CH\",\n      \"betrag\": 45,\n      \"status\": \"storniert\",\n      \"datum\": \"2026-12-04\"\n    },\n    {\n      \"nr\": 1006,\n      \"kunde\": \"Emil Brunner\",\n      \"email\": \"emil@example.com\",\n      \"land\": \"LI\",\n      \"betrag\": 120,\n      \"status\": \"bezahlt\",\n      \"datum\": \"2026-12-05\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "e392265d-454a-5cd7-ab8e-3672bf637586",
+      "name": "Bestellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "bestellungen",
+        "include": "noOtherFields",
+        "options": {}
+      },
+      "id": "514f8726-125f-5d48-a78b-817f1f5ab5db",
+      "name": "Aufteilen",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "addToDate",
+        "magnitude": "={{ $json.datum }}",
+        "timeUnit": "days",
+        "duration": 30,
+        "outputFieldName": "faellig",
+        "options": {
+          "includeInputFields": true
+        }
+      },
+      "id": "1bbdfe1a-6836-57e2-8d93-24e347681e13",
+      "name": "Fälligkeit",
+      "type": "n8n-nodes-base.dateTime",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "formatDate",
+        "date": "={{ $json.faellig }}",
+        "format": "custom",
+        "customFormat": "dd.MM.yyyy",
+        "outputFieldName": "faellig_text",
+        "options": {
+          "includeInputFields": true
+        }
+      },
+      "id": "ec288d08-4154-5da7-a9e9-72df9c5a1f35",
+      "name": "Schön formatieren",
+      "type": "n8n-nodes-base.dateTime",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Bestellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellungen": {
+      "main": [
+        [
+          {
+            "node": "Aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufteilen": {
+      "main": [
+        [
+          {
+            "node": "Fälligkeit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fälligkeit": {
+      "main": [
+        [
+          {
+            "node": "Schön formatieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Zurich"
+  },
+  "active": false,
+  "id": "kap07datetime001"
+}

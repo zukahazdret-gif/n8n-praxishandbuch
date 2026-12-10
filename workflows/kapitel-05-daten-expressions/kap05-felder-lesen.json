@@ -1,0 +1,107 @@
+{
+  "name": "Kap05 Felder lesen",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "fbf23017-68f3-59be-9d97-542301c6f50f",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"body\": {\n    \"firma\": \"Schreinerei Huber\",\n    \"E-Mail\": \"info@example.com\",\n    \"adresse\": {\n      \"plz\": \"5400\",\n      \"ort\": \"Baden\"\n    },\n    \"positionen\": [\n      {\n        \"artikel\": \"Eichentisch\",\n        \"preis\": 1450\n      },\n      {\n        \"artikel\": \"Stuhl\",\n        \"preis\": 280\n      }\n    ]\n  }\n}",
+        "options": {}
+      },
+      "id": "e7186b15-8e5a-5eb0-8237-ac3610e11c39",
+      "name": "Formulardaten",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2420b743-00fb-5e68-b784-a483d5696efb",
+              "name": "firma",
+              "value": "={{ $json.body.firma }}",
+              "type": "string"
+            },
+            {
+              "id": "9b6ef663-f01f-5262-9e4e-9728ba989eba",
+              "name": "email",
+              "value": "={{ $json.body['E-Mail'] }}",
+              "type": "string"
+            },
+            {
+              "id": "911cc2b4-78f9-518f-81b7-78d3e1d6fee9",
+              "name": "ort",
+              "value": "={{ $json.body.adresse.plz }} {{ $json.body.adresse.ort }}",
+              "type": "string"
+            },
+            {
+              "id": "73d34854-f854-59e9-b201-4dc7118850ce",
+              "name": "erster_artikel",
+              "value": "={{ $json.body.positionen[0].artikel }}",
+              "type": "string"
+            },
+            {
+              "id": "9258a281-9678-569f-995b-0fe0b0d41a72",
+              "name": "anzahl",
+              "value": "={{ $json.body.positionen.length }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "32a0be30-381d-5c56-8d3a-3971b0225ba1",
+      "name": "Felder lesen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Formulardaten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formulardaten": {
+      "main": [
+        [
+          {
+            "node": "Felder lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "id": "kap05felderlesen"
+}

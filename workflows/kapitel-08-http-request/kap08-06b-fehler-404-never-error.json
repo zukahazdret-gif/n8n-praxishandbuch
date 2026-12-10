@@ -1,0 +1,55 @@
+{
+  "id": "kap08fehler404x2",
+  "name": "Kap08 404 mit Never Error",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "ec2cb47a-53b2-5e38-bde4-bc1b77c7be4d",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:5678/webhook/kap08-gibt-es-nicht",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "4b5822b6-1db6-570c-a4df-d5b1aaa9f8f5",
+      "name": "Falscher Pfad",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Falscher Pfad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

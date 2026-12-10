@@ -1,0 +1,62 @@
+{
+  "id": "kap08festertext1",
+  "name": "Kap08 Body-Feld mit festem Wert",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "ca8b2186-0337-5961-9448-54197185d666",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/kap08-echo",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "artikel",
+              "value": "Stuhl"
+            },
+            {
+              "name": "menge",
+              "value": "2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e25df64b-9247-5e44-b528-8217d14d48c6",
+      "name": "Fester Wert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Fester Wert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

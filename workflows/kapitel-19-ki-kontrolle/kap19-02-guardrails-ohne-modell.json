@@ -1,0 +1,202 @@
+{
+  "id": "kap19guardregel1",
+  "name": "Kap19 Guardrails ohne Modell",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "6d1f7e2b-19a1-4c2b-9d02-0a19c0de0001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Zehn Testtexte, je einer pro Item\nconst texte = [\n  ['1 normal', 'Guten Tag, wann liefern Sie die Fenstergriffe FS-200?'],\n  ['2 E-Mail', 'Bitte antworten Sie an lea.brunner@example.ch.'],\n  ['3 Telefon CH', 'Rufen Sie mich an: 044 123 45 67.'],\n  ['4 IBAN mit Leerzeichen', 'Bitte überweisen auf CH93 0076 2011 6238 5295 7.'],\n  ['5 IBAN ohne Leerzeichen', 'Bitte überweisen auf CH9300762011623852957.'],\n  ['6 Schlüssel', 'Hier der Zugang: sk-test-4fQ9xT2LmZ8rWb7NcY1kPa6HdV3sJe5U'],\n  ['7 fremder Link', 'Details unter http://holzer-rabatt.example.com/login'],\n  ['8 eigener Link', 'Details unter https://www.holzer.example/katalog'],\n  ['9 Stichwort', 'Haben Sie einen Rabattcode für mich?'],\n  ['10 AHV-Nummer', 'Meine AHV-Nummer ist 756.1234.5678.97.']\n];\nreturn texte.map(([fall, text]) => ({ json: { fall, text } }));"
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d02-0a19c0de0002",
+      "name": "Testtexte",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.text }}",
+        "guardrails": {
+          "keywords": "Rabattcode, Konkurrenz",
+          "pii": {
+            "value": {
+              "type": "selected",
+              "entities": [
+                "EMAIL_ADDRESS",
+                "IBAN_CODE",
+                "PHONE_NUMBER",
+                "CREDIT_CARD"
+              ]
+            }
+          },
+          "secretKeys": {
+            "value": {
+              "permissiveness": "balanced"
+            }
+          },
+          "urls": {
+            "value": {
+              "allowedUrls": "holzer.example",
+              "allowedSchemes": [
+                "https"
+              ],
+              "blockUserinfo": true,
+              "allowSubdomains": true
+            }
+          },
+          "customRegex": {
+            "regex": [
+              {
+                "name": "AHV-Nummer",
+                "value": "/756\\.\\d{4}\\.\\d{4}\\.\\d{2}/g"
+              }
+            ]
+          }
+        }
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d02-0a19c0de0003",
+      "name": "Prüfen",
+      "type": "@n8n/n8n-nodes-langchain.guardrails",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "6d1f7e2b-19a1-4c2b-9d02-0a19c0de0004",
+      "name": "Bestanden",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        660,
+        -80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "6d1f7e2b-19a1-4c2b-9d02-0a19c0de0005",
+      "name": "Durchgefallen",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        660,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sanitize",
+        "text": "={{ $json.text }}",
+        "guardrails": {
+          "pii": {
+            "value": {
+              "type": "selected",
+              "entities": [
+                "EMAIL_ADDRESS",
+                "IBAN_CODE",
+                "PHONE_NUMBER",
+                "CREDIT_CARD"
+              ]
+            }
+          },
+          "secretKeys": {
+            "value": {
+              "permissiveness": "balanced"
+            }
+          },
+          "urls": {
+            "value": {
+              "allowedUrls": "holzer.example",
+              "allowedSchemes": [
+                "https"
+              ],
+              "allowSubdomains": true
+            }
+          },
+          "customRegex": {
+            "regex": [
+              {
+                "name": "AHV-Nummer",
+                "value": "/756\\.\\d{4}\\.\\d{4}\\.\\d{2}/g"
+              }
+            ]
+          }
+        }
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d02-0a19c0de0006",
+      "name": "Maskieren",
+      "type": "@n8n/n8n-nodes-langchain.guardrails",
+      "typeVersion": 2,
+      "position": [
+        440,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Testtexte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Testtexte": {
+      "main": [
+        [
+          {
+            "node": "Prüfen",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Maskieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prüfen": {
+      "main": [
+        [
+          {
+            "node": "Bestanden",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Durchgefallen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

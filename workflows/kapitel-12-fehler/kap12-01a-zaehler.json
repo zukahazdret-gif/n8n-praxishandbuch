@@ -1,0 +1,149 @@
+{
+  "id": "kap12zaehlerwh01",
+  "name": "Kap12 Testdienst Zähler (503 bis Versuch n)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "kap12-zaehler",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "af807a23-5c97-5757-b68e-9c94045b90c3",
+      "name": "Aufruf",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "70a2a644-94c5-5900-a9c7-5afe90829ea2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Testdienst: zählt die Aufrufe je Lauf und meldet erst ab\n// dem Versuch erfolg_ab Erfolg. Der Zähler liegt in den\n// statischen Daten des Workflows (nur produktive Läufe).\nconst daten = $getWorkflowStaticData('global');\nconst lauf = String($json.query.lauf || 'ohne');\nconst ab = Number($json.query.erfolg_ab || 3);\ndaten[lauf] = (daten[lauf] || 0) + 1;\nreturn [{ json: {\n  lauf,\n  versuch: daten[lauf],\n  erfolg: daten[lauf] >= ab,\n  zeit: new Date().toISOString(),\n} }];"
+      },
+      "id": "5c54f715-244f-55ea-b57c-ee0f85cd052b",
+      "name": "Versuch zählen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c9689cb1-747b-5424-9e59-1ee2d77f0547",
+              "leftValue": "={{ $json.erfolg }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": false,
+        "options": {}
+      },
+      "id": "b26d805b-0074-5bbc-838c-71fc5dd73c13",
+      "name": "Schon Erfolg?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"ok\": true,\n  \"versuch\": {{ $json.versuch }}\n}",
+        "options": {}
+      },
+      "id": "d589a78b-fc58-5fad-95c8-de35a6f187ee",
+      "name": "Antwort 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        660,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"ok\": false,\n  \"versuch\": {{ $json.versuch }}\n}",
+        "options": {
+          "responseCode": 503
+        }
+      },
+      "id": "760f11e7-3fd7-5a60-95ac-61355c45515b",
+      "name": "Antwort 503",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        660,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Aufruf": {
+      "main": [
+        [
+          {
+            "node": "Versuch zählen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Versuch zählen": {
+      "main": [
+        [
+          {
+            "node": "Schon Erfolg?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schon Erfolg?": {
+      "main": [
+        [
+          {
+            "node": "Antwort 200",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Antwort 503",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

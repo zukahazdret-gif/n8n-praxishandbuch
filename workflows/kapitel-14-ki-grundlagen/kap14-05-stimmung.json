@@ -1,0 +1,165 @@
+{
+  "id": "kap14stimmung001",
+  "name": "Kap 14 Sentiment Analysis",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "7db821bd-a7bb-5f07-8ebb-098595c460db",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    \"json\": {\n      \"text\": \"Pünktlich, sauber gearbeitet und freundlich. Gerne wieder!\"\n    }\n  },\n  {\n    \"json\": {\n      \"text\": \"Die Küche ist schön geworden, aber wir mussten drei Wochen länger warten als versprochen.\"\n    }\n  },\n  {\n    \"json\": {\n      \"text\": \"Niemand ruft zurück, der Schaden ist immer noch nicht behoben. Sehr ärgerlich.\"\n    }\n  }\n];"
+      },
+      "id": "6a171d0e-b423-5203-94a7-0e64dc32b757",
+      "name": "Bewertungen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.text }}",
+        "options": {
+          "includeDetailedResults": true
+        }
+      },
+      "id": "bd6babd7-2484-5e0c-b8f9-086d0e731fa2",
+      "name": "Sentiment Analysis",
+      "type": "@n8n/n8n-nodes-langchain.sentimentAnalysis",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0,
+          "think": false
+        }
+      },
+      "id": "40d06588-862f-513a-8e6c-0832c6467280",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        440,
+        240
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "9ce53afa-f85a-55eb-9267-0e1a6493c487",
+      "name": "Positiv",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "07afb16e-b099-571c-99c7-c388b50f9a2d",
+      "name": "Neutral",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        880,
+        160
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "9abf5f6a-8616-5bc4-8a24-68a573ab73ca",
+      "name": "Negativ",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        880,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Sentiment Analysis",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Bewertungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bewertungen": {
+      "main": [
+        [
+          {
+            "node": "Sentiment Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sentiment Analysis": {
+      "main": [
+        [
+          {
+            "node": "Positiv",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Neutral",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Negativ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

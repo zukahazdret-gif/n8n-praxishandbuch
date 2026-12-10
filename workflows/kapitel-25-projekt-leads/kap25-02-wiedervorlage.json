@@ -1,0 +1,250 @@
+{
+  "id": "kap25wiedervor01",
+  "name": "Kap25 Wiedervorlage",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "94950f38-ff65-53ac-b012-8fc95ae33a1e",
+      "name": "Werktags 8 Uhr",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        -100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ef17a40f-3f69-57d9-89f0-f5af1fdd10ae",
+      "name": "Test von Hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Kap25 Leads"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "condition": "eq",
+              "keyValue": "neu"
+            },
+            {
+              "keyName": "wiedervorlage",
+              "condition": "lte",
+              "keyValue": "={{ $now.toISO() }}"
+            }
+          ]
+        },
+        "returnAll": true,
+        "orderBy": true,
+        "orderByColumn": "wiedervorlage",
+        "orderByDirection": "ASC"
+      },
+      "id": "cb1ebf3d-fb73-5b6f-b3f6-e27c6fae7563",
+      "name": "Fällige Leads suchen",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Eine Zeile je Anfrage, die auf Antwort wartet\nconst zeilen = $input.all().map(({ json: l }) => {\n  const am = DateTime.fromISO(l.eingang)\n    .toFormat('dd.LL.');\n  return `[${l.dringlichkeit}] ${l.name}, ${l.thema}`\n    + `, seit ${am}: ${l.zusammenfassung}`;\n});\nreturn [{ json: { anzahl: zeilen.length,\n  liste: zeilen.join('\\n') } }];\n"
+      },
+      "id": "2efe5658-6f1d-5b48-ac76-a6fd5f47ec26",
+      "name": "Liste bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "n8n@holzer.example",
+        "toEmail": "vertrieb@holzer.example",
+        "subject": "={{ $json.anzahl }} Anfragen warten auf Antwort",
+        "emailFormat": "text",
+        "text": "=Noch ohne Antwort:\n\n{{ $json.liste }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "da154d5b-26b2-525d-840a-79a9febfe6a5",
+      "name": "Erinnerung senden",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        0
+      ],
+      "credentials": {
+        "smtp": {
+          "name": "Kap24/25 SMTP lokal (Test)"
+        }
+      },
+      "webhookId": "6d1b5c5f-25b2-4d6f-8e10-25f1e1b25b04"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Nach dem Versand wieder ein Item je Lead\nreturn $('Fällige Leads suchen').all()\n  .map((i) => ({ json: { id: i.json.id } }));\n"
+      },
+      "id": "adcce3fb-bb62-5088-a6b5-c82d4f07195d",
+      "name": "Wieder einzeln",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Kap25 Leads"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "wiedervorlage": "={{ $now.plus({ days: 2 }).toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "wiedervorlage",
+              "displayName": "wiedervorlage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "b63fdfe0-90fa-52c4-8955-b62265e611d3",
+      "name": "Wiedervorlage verschieben",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Werktags 8 Uhr": {
+      "main": [
+        [
+          {
+            "node": "Fällige Leads suchen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test von Hand": {
+      "main": [
+        [
+          {
+            "node": "Fällige Leads suchen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fällige Leads suchen": {
+      "main": [
+        [
+          {
+            "node": "Liste bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Liste bauen": {
+      "main": [
+        [
+          {
+            "node": "Erinnerung senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Erinnerung senden": {
+      "main": [
+        [
+          {
+            "node": "Wieder einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wieder einzeln": {
+      "main": [
+        [
+          {
+            "node": "Wiedervorlage verschieben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Zurich"
+  },
+  "active": false
+}

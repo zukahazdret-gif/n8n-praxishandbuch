@@ -1,0 +1,124 @@
+{
+  "id": "kap13wartezeit01",
+  "name": "Kap13 Wait 5 Sekunden",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "46528059-a344-555c-9fb2-dee57b2a55af",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d0449fba-4af5-5717-9abc-bb681d039fe1",
+              "name": "vorher",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "99e45856-a2ca-558a-bbed-352eca740b13",
+      "name": "Vorher",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "id": "ed88dd67-06bb-51c1-9598-a4aa0d83ea0d",
+      "name": "5 Sekunden warten",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ],
+      "webhookId": "16546485-14aa-5c64-91c1-785bae20fa0e"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "15f33225-6648-57fe-9f1e-9bb13e0b3bbd",
+              "name": "nachher",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "c59009f6-32af-5a54-8554-7585edbb530f",
+              "name": "sekunden",
+              "value": "={{ Math.round(($now.toMillis() - DateTime.fromISO($json.vorher).toMillis()) / 1000) }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "id": "975725c4-8c0a-5df4-8c4b-023070a65470",
+      "name": "Nachher",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Vorher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vorher": {
+      "main": [
+        [
+          {
+            "node": "5 Sekunden warten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5 Sekunden warten": {
+      "main": [
+        [
+          {
+            "node": "Nachher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

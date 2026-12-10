@@ -1,0 +1,102 @@
+{
+  "id": "kap13aufrufwh001",
+  "name": "Kap13 Aufrufer produktiv (Webhook)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "kap13-rechnung",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "f803cb4f-1023-5718-a819-65d900bfe69e",
+      "name": "Bestellung",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "2f4f09c1-bce3-5c3f-9622-d3fbd34fcdca"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kap13subrechnung"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "artikel": "={{ $json.body.artikel }}",
+            "menge": "={{ $json.body.menge }}",
+            "einzelpreis": "={{ $json.body.einzelpreis }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "artikel",
+              "displayName": "artikel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "menge",
+              "displayName": "menge",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "einzelpreis",
+              "displayName": "einzelpreis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "7b2fa36c-21d6-564c-be91-e6b0853582a7",
+      "name": "Betrag holen",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        220,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Bestellung": {
+      "main": [
+        [
+          {
+            "node": "Betrag holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

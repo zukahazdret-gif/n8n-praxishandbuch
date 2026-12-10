@@ -1,0 +1,169 @@
+{
+  "name": "Kap05 Items pro Item",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "48dcf04a-c129-56a8-a6cf-e5ca7490d409",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"kunden\": [\n    {\n      \"kundennr\": \"K-101\",\n      \"name\": \"Anna Keller\",\n      \"ort\": \"Aarau\",\n      \"stunden\": 3.5,\n      \"stundensatz\": 95\n    },\n    {\n      \"kundennr\": \"K-102\",\n      \"name\": \"Bruno Meier\",\n      \"ort\": \"Zürich\",\n      \"stunden\": 2,\n      \"stundensatz\": 95\n    },\n    {\n      \"kundennr\": \"K-103\",\n      \"name\": \"Carla Rossi\",\n      \"ort\": \"Baden\",\n      \"stunden\": 6,\n      \"stundensatz\": 110\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "88796d6f-af0a-55a7-8398-50d6aec1222a",
+      "name": "Kundenliste",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "kunden",
+        "include": "noOtherFields",
+        "options": {}
+      },
+      "id": "8050c448-a533-58ed-ac29-c07537e0eb01",
+      "name": "Liste aufteilen",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c917a897-769b-559f-b70a-9ba0a266c191",
+              "name": "betrag",
+              "value": "={{ $json.stunden * $json.stundensatz }}",
+              "type": "number"
+            },
+            {
+              "id": "80ba45f6-942f-564f-a11f-b68b5a92252d",
+              "name": "nummer",
+              "value": "={{ $itemIndex + 1 }}",
+              "type": "number"
+            },
+            {
+              "id": "662537d1-5699-5e5d-a217-5ae599894d36",
+              "name": "von",
+              "value": "={{ $input.all().length }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "id": "b552cbcb-97f0-5bed-ac13-911d678b837b",
+      "name": "Betrag berechnen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d08adaad-4e60-56a2-941c-7bab5ef6078e",
+              "name": "erster",
+              "value": "={{ $input.first().json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "a6f8307f-e7be-5153-b0a0-91c27305296e",
+              "name": "letzter",
+              "value": "={{ $input.last().json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "29b8a66b-d98d-5b64-93de-783e00f4bb87",
+              "name": "anzahl",
+              "value": "={{ $input.all().length }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0827fc27-b631-557c-9cdd-df914182e651",
+      "name": "Überblick",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        960,
+        0
+      ],
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Kundenliste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kundenliste": {
+      "main": [
+        [
+          {
+            "node": "Liste aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Liste aufteilen": {
+      "main": [
+        [
+          {
+            "node": "Betrag berechnen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Betrag berechnen": {
+      "main": [
+        [
+          {
+            "node": "Überblick",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "id": "kap05itemsproit1"
+}

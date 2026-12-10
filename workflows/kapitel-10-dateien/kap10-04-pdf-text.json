@@ -1,0 +1,119 @@
+{
+  "id": "kap10pdftext0001",
+  "name": "Kap10 04 PDF-Text auslesen",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a06fc70c-a900-53d0-b8a3-5e319b4b466d",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/rechnung-2026-117.pdf",
+        "options": {}
+      },
+      "id": "e8205c79-7545-5050-87c4-5282e7b14fda",
+      "name": "PDF lesen",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "id": "71c03a13-7729-5815-9cbd-ea8af84f1e62",
+      "name": "PDF auslesen",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c99e22f1-eff0-5ee8-ae9e-53dc8f0f1405",
+              "name": "rechnung",
+              "value": "={{ $json.text.match(/Rechnung Nr\\. (\\S+)/)[1] }}",
+              "type": "string"
+            },
+            {
+              "id": "fd8989d6-2b81-5179-9fb8-4098ba8e68e5",
+              "name": "faellig",
+              "value": "={{ $json.text.match(/Zahlbar bis: (\\S+)/)[1] }}",
+              "type": "string"
+            },
+            {
+              "id": "07332833-70b0-5ce0-81c9-6c937387a902",
+              "name": "total",
+              "value": "={{ $json.text.match(/Total CHF ([\\d'.]+)/)[1]\n  .replaceAll(\"'\", '') }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "80540188-ac6f-54bb-8d85-449f1b461846",
+      "name": "Werte herausziehen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "PDF lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF lesen": {
+      "main": [
+        [
+          {
+            "node": "PDF auslesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF auslesen": {
+      "main": [
+        [
+          {
+            "node": "Werte herausziehen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

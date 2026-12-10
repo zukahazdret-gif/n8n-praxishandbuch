@@ -1,0 +1,89 @@
+{
+  "id": "kap19evaluation1",
+  "name": "Kap19 Evaluation Lagerfragen",
+  "nodes": [
+    {
+      "parameters": {
+        "source": "dataTable",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d04-0a19c0de0011",
+      "name": "Testfragen lesen",
+      "type": "n8n-nodes-base.evaluationTrigger",
+      "typeVersion": 4.7,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Platzhalter für den Agenten: beantwortet die Frage aus einer festen Liste\nconst lager = { 'FS-200': '14', 'FS-210': '0', 'TG-35': '3' };\nreturn $input.all().map(item => {\n  const nr = (item.json.frage.match(/[A-Z]{2}-\\d+/) || [''])[0];\n  return { json: { ...item.json, antwort: lager[nr] ?? 'unbekannt' } };\n});"
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d04-0a19c0de0012",
+      "name": "Antwort",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "setMetrics",
+        "metric": "customMetrics",
+        "metrics": {
+          "assignments": [
+            {
+              "id": "6d1f7e2b-19a1-4c2b-9d04-0a19c0de0019",
+              "name": "richtig",
+              "value": "={{ $json.antwort === $json.erwartet ? 1 : 0 }}",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d04-0a19c0de0013",
+      "name": "Kennzahl setzen",
+      "type": "n8n-nodes-base.evaluation",
+      "typeVersion": 4.8,
+      "position": [
+        440,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Testfragen lesen": {
+      "main": [
+        [
+          {
+            "node": "Antwort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Antwort": {
+      "main": [
+        [
+          {
+            "node": "Kennzahl setzen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

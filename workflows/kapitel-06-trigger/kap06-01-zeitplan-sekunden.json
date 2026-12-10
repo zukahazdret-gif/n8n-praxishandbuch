@@ -1,0 +1,78 @@
+{
+  "id": "kap06zeitplansek",
+  "name": "Kap06 Zeitplan alle 20 Sekunden",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 20
+            }
+          ]
+        }
+      },
+      "id": "a92810a9-f944-5a9a-ab03-c95c75df7869",
+      "name": "Alle 20 Sekunden",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2b56a438-f580-5535-95ca-4a60e310bf5b",
+              "name": "uhrzeit",
+              "value": "={{ $json.Hour }}:{{ $json.Minute }}:{{ $json.Second }}",
+              "type": "string"
+            },
+            {
+              "id": "4b8598ec-796a-5e91-a766-715992b623ed",
+              "name": "wochentag",
+              "value": "={{ $json['Day of week'] }}",
+              "type": "string"
+            },
+            {
+              "id": "4c48f9b4-d511-5cac-a4ac-bdaeee161789",
+              "name": "zeitzone",
+              "value": "={{ $json.Timezone }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2d65c76c-6b4c-5e0b-bc06-6b26c9e39c68",
+      "name": "Zeit festhalten",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Alle 20 Sekunden": {
+      "main": [
+        [
+          {
+            "node": "Zeit festhalten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

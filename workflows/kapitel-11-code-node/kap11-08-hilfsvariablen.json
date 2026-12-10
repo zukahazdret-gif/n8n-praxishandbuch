@@ -1,0 +1,154 @@
+{
+  "id": "kap11hilfsvar001",
+  "name": "Kap11 08 Hilfsvariablen und Module",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c180887b-bcd3-58e6-9ad5-ca4fab55d9f5",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"bestellungen\": [\n    {\n      \"nr\": 1001,\n      \"kunde\": \"Anna Keller\",\n      \"email\": \"anna@example.com\",\n      \"land\": \"CH\",\n      \"betrag\": 89.5,\n      \"status\": \"offen\",\n      \"datum\": \"2026-11-28\"\n    },\n    {\n      \"nr\": 1002,\n      \"kunde\": \"Bruno Meier\",\n      \"email\": \"bruno@example.com\",\n      \"land\": \"DE\",\n      \"betrag\": 640,\n      \"status\": \"bezahlt\",\n      \"datum\": \"2026-11-30\"\n    },\n    {\n      \"nr\": 1003,\n      \"kunde\": \"Carla Rossi\",\n      \"email\": \"carla@example.com\",\n      \"land\": \"AT\",\n      \"betrag\": 1250,\n      \"status\": \"offen\",\n      \"datum\": \"2026-12-01\"\n    },\n    {\n      \"nr\": 1004,\n      \"kunde\": \"Anna Keller\",\n      \"email\": \"anna@example.com\",\n      \"land\": \"CH\",\n      \"betrag\": 310,\n      \"status\": \"offen\",\n      \"datum\": \"2026-12-03\"\n    },\n    {\n      \"nr\": 1005,\n      \"kunde\": \"David Frei\",\n      \"email\": \"david@example.com\",\n      \"land\": \"CH\",\n      \"betrag\": 45,\n      \"status\": \"storniert\",\n      \"datum\": \"2026-12-04\"\n    },\n    {\n      \"nr\": 1006,\n      \"kunde\": \"Emil Brunner\",\n      \"email\": \"emil@example.com\",\n      \"land\": \"LI\",\n      \"betrag\": 120,\n      \"status\": \"bezahlt\",\n      \"datum\": \"2026-12-05\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "f1e4b937-5a51-5c02-8d5f-95c14306a9e4",
+      "name": "Bestellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "bestellungen",
+        "include": "noOtherFields",
+        "options": {}
+      },
+      "id": "d7473555-1f87-591a-b54b-c76b1da71acc",
+      "name": "Aufteilen",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const alle = $input.all();\nconst roh = $('Bestellungen').first().json;\nreturn [{\n  json: {\n    anzahl: alle.length,\n    erste_nr: $input.first().json.nr,\n    letzte_nr: $input.last().json.nr,\n    rohdaten: roh.bestellungen.length,\n    heute: $now.toFormat('dd.MM.yyyy'),\n    modus: $execution.mode,\n    workflow: $workflow.name,\n    laender: $jmespath(alle.map((i) => i.json), '[*].land'),\n  },\n}];"
+      },
+      "id": "753b0ff3-5235-57c5-bbe6-2bd4c21150e9",
+      "name": "Hilfsvariablen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nreturn $input.all().map((item) => ({\n  json: {\n    nr: item.json.nr,\n    kennung: crypto.createHash('sha256')\n      .update(item.json.email).digest('hex').slice(0, 12),\n  },\n}));"
+      },
+      "id": "2fd898f5-a278-5b8a-b366-1508400776b5",
+      "name": "Modul crypto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const fs = require('fs');\nreturn [{ json: { ok: true } }];"
+      },
+      "id": "b37e962b-105c-51e4-8b27-5024c9453ed5",
+      "name": "Modul fs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((item) => ({\n  nr: item.json.nr,\n  betrag: item.json.betrag,\n}));"
+      },
+      "id": "f9b9265f-acaf-5076-9371-48acfce5258a",
+      "name": "Ohne json-Hülle",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Bestellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellungen": {
+      "main": [
+        [
+          {
+            "node": "Aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufteilen": {
+      "main": [
+        [
+          {
+            "node": "Hilfsvariablen",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Modul crypto",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Modul fs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ohne json-Hülle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

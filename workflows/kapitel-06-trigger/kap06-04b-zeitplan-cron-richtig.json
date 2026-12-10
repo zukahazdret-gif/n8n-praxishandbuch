@@ -1,0 +1,78 @@
+{
+  "id": "kap06cronricht01",
+  "name": "Kap06 Cron werktags 7.30 Uhr",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 7 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "ad8fac82-af8d-53f2-82bc-4dfa280e0d6c",
+      "name": "Werktags 7.30 Uhr (Cron)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ad82670a-e255-5133-b896-150e505dc4ca",
+              "name": "uhrzeit",
+              "value": "={{ $json.Hour }}:{{ $json.Minute }}:{{ $json.Second }}",
+              "type": "string"
+            },
+            {
+              "id": "01c4b3a2-be2f-592e-9eb1-34a94de70850",
+              "name": "wochentag",
+              "value": "={{ $json['Day of week'] }}",
+              "type": "string"
+            },
+            {
+              "id": "40941920-b8cd-587a-b04b-1c9eaa8181ef",
+              "name": "zeitzone",
+              "value": "={{ $json.Timezone }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c55e9e7c-e7ca-5d03-a272-313704bf3ba6",
+      "name": "Zeit festhalten",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Werktags 7.30 Uhr (Cron)": {
+      "main": [
+        [
+          {
+            "node": "Zeit festhalten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -1,0 +1,64 @@
+{
+  "id": "kap06webhookpfad",
+  "name": "Kap06 Webhook mit Platzhalter im Pfad",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "kap06-auftrag/:nummer",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "id": "cf00ac0c-0bd9-5038-a786-dad89e5dff19",
+      "name": "Auftrag abfragen",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "479999fd-dd3b-51e2-88e0-4a951c6b7b16"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f8c2d79a-b410-5c17-ab3c-21c9b0713e2c",
+              "name": "auftrag",
+              "value": "={{ $json.params.nummer }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ee0ee780-4917-58ba-a55c-0a3a2d815b05",
+      "name": "Antwort bauen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Auftrag abfragen": {
+      "main": [
+        [
+          {
+            "node": "Antwort bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

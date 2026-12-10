@@ -1,0 +1,142 @@
+{
+  "id": "kap14extraktor02",
+  "name": "Kap 14 Information Extractor (genauere Beschreibung)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "d366b0c9-0689-5f81-b7f6-434954a0204e",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"anfrage\": \"Guten Tag, hier ist Markus Brunner von der Brunner Treuhand AG in Aarau. Im Sitzungszimmer klemmen zwei Fenster, eines geht gar nicht mehr zu. Wir möchten außerdem sechs alte Fenster im Büro ersetzen lassen. Können Sie am 14. Januar 2027 für eine Besichtigung vorbeikommen? Sie erreichen mich unter 062 555 12 34. Vielen Dank, Markus Brunner\"\n}",
+        "options": {}
+      },
+      "id": "1b2b3750-f325-5309-8a67-4f0ea26cde45",
+      "name": "Anfrage",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.anfrage }}",
+        "schemaType": "fromAttributes",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "name",
+              "type": "string",
+              "description": "Vor- und Nachname der Person, die schreibt",
+              "required": true
+            },
+            {
+              "name": "firma",
+              "type": "string",
+              "description": "Name der Firma, falls genannt",
+              "required": false
+            },
+            {
+              "name": "telefon",
+              "type": "string",
+              "description": "Telefonnummer genau wie im Text",
+              "required": false
+            },
+            {
+              "name": "termin",
+              "type": "date",
+              "description": "Gewünschter Termin für die Besichtigung",
+              "required": false
+            },
+            {
+              "name": "anzahl_fenster",
+              "type": "number",
+              "description": "Nur die Fenster, die neu ersetzt werden sollen. Fenster, die nur repariert werden, nicht mitzählen.",
+              "required": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fc69283d-810e-5e2e-b80a-3243a8c7089a",
+      "name": "Daten auslesen",
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0,
+          "think": false
+        }
+      },
+      "id": "1c395f67-113f-564a-80f9-0ba9d49d1709",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        440,
+        240
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Daten auslesen",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Anfrage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anfrage": {
+      "main": [
+        [
+          {
+            "node": "Daten auslesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

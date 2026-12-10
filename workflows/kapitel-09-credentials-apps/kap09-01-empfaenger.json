@@ -1,0 +1,76 @@
+{
+  "id": "kap09empfaenger1",
+  "name": "Kap09 Empfänger mit Header Auth",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "kap09-empfang",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "id": "39b73314-bb6c-5e59-a95a-cb9e50b2f3fb",
+      "name": "Empfang",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "b2331ac3-d85c-56c5-a16c-e7dabf6d4bf9",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Kap09 Buch-Schlüssel"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3a16a822-01da-58f9-8a7a-6db6083fb2a9",
+              "name": "zugang",
+              "value": "erlaubt",
+              "type": "string"
+            },
+            {
+              "id": "69baf9cb-dac6-590f-a207-4d21e434e7f1",
+              "name": "absender",
+              "value": "={{ $json.headers['user-agent'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fc264f7b-6597-595e-8abe-82015302da83",
+      "name": "Antwort bauen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Empfang": {
+      "main": [
+        [
+          {
+            "node": "Antwort bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

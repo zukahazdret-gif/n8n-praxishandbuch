@@ -1,0 +1,163 @@
+{
+  "id": "kap15memorymit01",
+  "name": "Kap 15 Gedächtnis mit Simple Memory",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "23d727e0-4774-52ca-95e3-c985ba46096f",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.nachricht }}",
+        "options": {
+          "systemMessage": "Du bist der Assistent der Schreinerei Holzer GmbH. Antworte kurz und auf Deutsch.",
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "f826b76b-1d6c-5aad-8cf6-7bddce640a2c",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "2bde3a81-a21b-5540-9b53-9721ef647c3a",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        440,
+        240
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "kunde-petra-keller",
+        "contextWindowLength": 5
+      },
+      "id": "35b79dd4-4782-5fa6-8b63-e14270639aaa",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        880,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"nachrichten\": [\n    \"Hallo, ich bin Petra Keller. Meine Auftragsnummer ist A-1042.\",\n    \"Wie war nochmal meine Auftragsnummer?\"\n  ]\n}",
+        "options": {}
+      },
+      "id": "a78bf5ed-c5a9-55df-a7bf-37ea546baa4f",
+      "name": "Nachrichten",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "nachrichten",
+        "options": {
+          "destinationFieldName": "nachricht"
+        }
+      },
+      "id": "594fe629-86f6-5d5c-b7a7-bc172deeff33",
+      "name": "Einzeln",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        330,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Nachrichten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachrichten": {
+      "main": [
+        [
+          {
+            "node": "Einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einzeln": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

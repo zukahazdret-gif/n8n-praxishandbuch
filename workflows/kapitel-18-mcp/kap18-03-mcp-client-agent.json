@@ -1,0 +1,142 @@
+{
+  "id": "kap18mcpagent001",
+  "name": "Kap18 Agent mit MCP Client Tool",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "5c0f6e1a-18a1-4c2b-9d03-0a18c0de0001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"frage\": \"Wie viele Türgriffe TG-35 haben Sie an Lager, und was kostet der Versand für 3 kg?\"\n}",
+        "options": {}
+      },
+      "id": "5c0f6e1a-18a1-4c2b-9d03-0a18c0de0002",
+      "name": "Frage",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.frage }}",
+        "options": {
+          "systemMessage": "Du bist der Assistent der Schreinerei Holzer GmbH. Antworte kurz und auf Deutsch. Lagerbestand und Versandkosten holst du immer mit den Werkzeugen.",
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "5c0f6e1a-18a1-4c2b-9d03-0a18c0de0003",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0,
+          "numCtx": 8192
+        }
+      },
+      "id": "5c0f6e1a-18a1-4c2b-9d03-0a18c0de0004",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        360,
+        240
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "endpointUrl": "http://localhost:5678/mcp/kap18-werkzeuge",
+        "authentication": "bearerAuth",
+        "options": {}
+      },
+      "id": "5c0f6e1a-18a1-4c2b-9d03-0a18c0de0005",
+      "name": "Werkzeuge der Schreinerei",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        580,
+        240
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "name": "Kap18 MCP Bearer"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Frage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frage": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Werkzeuge der Schreinerei": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

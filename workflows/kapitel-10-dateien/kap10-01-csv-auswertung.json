@@ -1,0 +1,261 @@
+{
+  "id": "kap10csvauswert1",
+  "name": "Kap10 01 CSV einlesen, auswerten, als XLSX schreiben",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "ea48ba1a-3888-5885-b441-5f4a5bd18f22",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/umsatz-november.csv",
+        "options": {}
+      },
+      "id": "0a83f370-8748-5d8e-b953-b9b4179bfd07",
+      "name": "CSV lesen",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "delimiter": ";",
+          "enableBOM": true
+        },
+        "binaryPropertyName": "data"
+      },
+      "id": "deee0ae9-3bba-597f-be94-a5c2420cccab",
+      "name": "CSV auslesen",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4f0dbfa6-9fb3-58ce-9b09-ce948ab33d5a",
+              "name": "filiale",
+              "value": "={{ $json.Filiale }}",
+              "type": "string"
+            },
+            {
+              "id": "b26d4b33-3e52-5861-9e83-f7b2a7920e5b",
+              "name": "menge",
+              "value": "={{ $json.Menge }}",
+              "type": "number"
+            },
+            {
+              "id": "c8c23bf8-4c61-552f-8ddc-f02f4a139f55",
+              "name": "betrag",
+              "value": "={{ $json.Betrag.replace(',', '.') }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a16112e6-f6a4-5019-be25-075c511cf9c4",
+      "name": "Zahlen umwandeln",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "sum",
+              "field": "menge"
+            },
+            {
+              "aggregation": "sum",
+              "field": "betrag"
+            }
+          ]
+        },
+        "fieldsToSplitBy": "filiale",
+        "options": {}
+      },
+      "id": "a95f86e0-61af-5bb2-ba1e-7067ee6dd1bb",
+      "name": "Je Filiale",
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e51a392c-4d52-5be9-9053-b4d3d0dd9875",
+              "name": "Filiale",
+              "value": "={{ $json.filiale }}",
+              "type": "string"
+            },
+            {
+              "id": "417e40b0-524a-53c5-921a-eb50f1d11dee",
+              "name": "Stück",
+              "value": "={{ $json.sum_menge }}",
+              "type": "number"
+            },
+            {
+              "id": "281e5ace-1770-5025-a2b6-33f76fc61234",
+              "name": "Umsatz CHF",
+              "value": "={{ $json.sum_betrag.toFixed(2) }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5fcd5d5d-0a22-5f11-9d11-4b9a50edf9d7",
+      "name": "Spalten benennen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "auswertung-november.xlsx",
+          "sheetName": "November"
+        }
+      },
+      "id": "04ea0627-5e2b-574f-b682-33c3d62978dd",
+      "name": "Als XLSX",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/files/auswertung-november.xlsx",
+        "options": {}
+      },
+      "id": "71f879ea-e074-5966-9b17-28169040c80d",
+      "name": "XLSX speichern",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "CSV lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CSV lesen": {
+      "main": [
+        [
+          {
+            "node": "CSV auslesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CSV auslesen": {
+      "main": [
+        [
+          {
+            "node": "Zahlen umwandeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zahlen umwandeln": {
+      "main": [
+        [
+          {
+            "node": "Je Filiale",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Je Filiale": {
+      "main": [
+        [
+          {
+            "node": "Spalten benennen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Spalten benennen": {
+      "main": [
+        [
+          {
+            "node": "Als XLSX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Als XLSX": {
+      "main": [
+        [
+          {
+            "node": "XLSX speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

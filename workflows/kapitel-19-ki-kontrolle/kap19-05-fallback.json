@@ -1,0 +1,144 @@
+{
+  "id": "kap19fallback001",
+  "name": "Kap19 Fallback-Modell",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "6d1f7e2b-19a1-4c2b-9d05-0a19c0de0001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"frage\": \"Was ist ein Fensterbeschlag? Antworte in einem Satz.\"\n}",
+        "options": {}
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d05-0a19c0de0002",
+      "name": "Frage",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.frage }}",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "Du bist der Assistent der Schreinerei Holzer GmbH. Antworte kurz und auf Deutsch."
+        }
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d05-0a19c0de0003",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gibt-es-nicht:1b",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d05-0a19c0de0004",
+      "name": "Hauptmodell",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        360,
+        240
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0,
+          "numCtx": 8192,
+          "think": false
+        }
+      },
+      "id": "6d1f7e2b-19a1-4c2b-9d05-0a19c0de0005",
+      "name": "Ersatzmodell",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        560,
+        240
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Frage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frage": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hauptmodell": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ersatzmodell": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

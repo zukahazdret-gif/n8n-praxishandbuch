@@ -1,0 +1,75 @@
+{
+  "id": "kap25dubletten01",
+  "name": "Kap25 Remove Duplicates über Läufe",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "8deea7fb-0299-52df-ae35-33c367421429",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [\n  { json: { email: 'lea.brunner@example.com' } },\n  { json: { email: 'max.huber@example.com' } },\n  { json: { email: 'Lea.Brunner@example.com' } },\n];\n"
+      },
+      "id": "54167e40-90cd-552a-8d21-6142bbdbe23d",
+      "name": "Drei Anfragen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.email }}",
+        "options": {}
+      },
+      "id": "1099ef17-ccd6-5641-9410-3558febf8a80",
+      "name": "Schon gesehen?",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Drei Anfragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Drei Anfragen": {
+      "main": [
+        [
+          {
+            "node": "Schon gesehen?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Zurich"
+  },
+  "active": false
+}

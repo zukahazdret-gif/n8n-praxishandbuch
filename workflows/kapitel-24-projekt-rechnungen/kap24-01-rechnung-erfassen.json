@@ -1,0 +1,366 @@
+{
+  "id": "kap24erfassen001",
+  "name": "Kap24 Rechnung erfassen",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Rechnung erfassen",
+        "formDescription": "Lade eine Rechnung als PDF hoch.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Rechnung (PDF)",
+              "fieldName": "rechnung",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".pdf",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "path": "rechnung",
+          "buttonLabel": "Hochladen",
+          "respondWithOptions": {
+            "values": {
+              "respondWith": "text",
+              "formSubmittedText": "Danke. Die Rechnung wird jetzt ausgelesen."
+            }
+          }
+        }
+      },
+      "id": "5fb2778e-8419-5516-a9e9-7f763f6f693c",
+      "name": "Rechnung hochladen",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "5c0a4b4e-24a1-4c5e-9d0f-24f0e0a24a02"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "rechnung",
+        "options": {}
+      },
+      "id": "97579068-746c-5be7-a969-a78a447ffaab",
+      "name": "Text auslesen",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "47b2639a-c394-5acd-899a-c8206880c24f",
+              "leftValue": "={{ $json.text.trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "073b86ae-632a-504e-ba8d-51a2dd6a76d0",
+      "name": "Text gefunden?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.text }}",
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"lieferant\": { \"type\": \"string\" },\n    \"rechnungsnummer\": { \"type\": \"string\" },\n    \"datum\": { \"type\": \"string\" },\n    \"faellig\": { \"type\": [\"string\", \"null\"] },\n    \"frist_tage\": { \"type\": [\"number\", \"null\"] },\n    \"netto\": { \"type\": \"number\" },\n    \"mwst\": { \"type\": \"number\",\n      \"description\": \"MWST bzw. USt als Betrag\" },\n    \"brutto\": { \"type\": \"number\" },\n    \"waehrung\": { \"type\": \"string\",\n      \"description\": \"CHF oder EUR\" },\n    \"iban\": { \"type\": [\"string\", \"null\"] }\n  },\n  \"required\": [\"lieferant\", \"rechnungsnummer\",\n    \"datum\", \"faellig\", \"frist_tage\", \"netto\",\n    \"mwst\", \"brutto\", \"waehrung\", \"iban\"]\n}",
+        "options": {
+          "systemPromptTemplate": "Du liest Rechnungen an die Schreinerei Holzer GmbH\nin Baden. Die Schreinerei Holzer ist immer der Empfänger,\nnie der Lieferant. Lieferant ist die Firma, die die\nRechnung stellt und das Geld bekommt.\nSchreibe jedes Datum als JJJJ-MM-TT.\nSteht nur eine Zahlungsfrist in Tagen da, setze faellig\nauf null und frist_tage auf die Zahl der Tage.\niban ist das Konto, auf das wir zahlen sollen. Wird der\nBetrag per Lastschrift abgebucht, ist iban null.\nFehlt ein Wert, gib null zurück. Erfinde nichts."
+        }
+      },
+      "id": "8ee7b081-897f-581a-b321-e832833de831",
+      "name": "Felder auslesen",
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        680,
+        -100
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0,
+          "think": false
+        }
+      },
+      "id": "ab8c3006-2b4e-5761-8154-56aeb5c0fb22",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        680,
+        120
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Antwort des Modells ordnen und prüfen\nconst { frist_tage, ...r } = $json.output;\nconst hinweise = [];\n// Steht nur eine Frist da, rechnet der Code\nif (!r.faellig && r.datum && frist_tage) {\n  r.faellig = DateTime.fromISO(r.datum)\n    .plus({ days: frist_tage }).toISODate();\n}\nfor (const feld of ['lieferant', 'rechnungsnummer',\n  'datum', 'brutto', 'waehrung']) {\n  if (r[feld] == null || r[feld] === '') {\n    hinweise.push(feld + ' fehlt');\n  }\n}\nfor (const feld of ['datum', 'faellig']) {\n  if (r[feld] && !DateTime.fromISO(r[feld]).isValid) {\n    hinweise.push(feld + ' unlesbar: ' + r[feld]);\n  }\n}\nconst summe = (r.netto ?? 0) + (r.mwst ?? 0);\nif (Math.abs(summe - (r.brutto ?? 0)) > 0.05) {\n  hinweise.push('Netto + MWST = ' + summe.toFixed(2)\n    + ', Brutto = ' + r.brutto);\n}\nif (r.datum > $today.toISODate()) {\n  hinweise.push('Datum liegt in der Zukunft');\n}\nif (r.faellig && r.faellig < r.datum) {\n  hinweise.push('fällig vor dem Rechnungsdatum');\n}\nif (!['CHF', 'EUR'].includes(r.waehrung)) {\n  hinweise.push('Währung unbekannt');\n}\nr.iban = r.iban\n  ? r.iban.replace(/\\s+/g, '').toUpperCase() : null;\nif (r.iban && !ibanGueltig(r.iban)) {\n  hinweise.push('IBAN ungültig');\n}\nfunction ibanGueltig(i) {\n  const laenge = { CH: 21, LI: 21, DE: 22, AT: 20 };\n  if (!/^[A-Z]{2}\\d{2}[A-Z0-9]+$/.test(i)) return false;\n  // fehlende Nullen fallen nur über die Länge auf\n  const soll = laenge[i.slice(0, 2)];\n  if (soll && i.length !== soll) return false;\n  const z = (i.slice(4) + i.slice(0, 4)).replace(\n    /[A-Z]/g, (b) => String(b.charCodeAt(0) - 55));\n  return BigInt(z) % 97n === 1n;\n}\nconst datei = $('Rechnung hochladen').first().json\n  .rechnung.filename;\nreturn { json: { ...r, datei, bezahlt: false,\n  status: hinweise.length ? 'pruefen' : 'ok',\n  hinweise: hinweise.join('; ') } };\n"
+      },
+      "id": "bd37e361-1928-5c70-a710-45b96ebdea5a",
+      "name": "Prüfen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6e518712-0a67-51be-8516-19f6ef5ba98b",
+              "name": "datei",
+              "type": "string",
+              "value": "={{ $('Rechnung hochladen').first().json.rechnung.filename }}"
+            },
+            {
+              "id": "4836403f-5032-5754-94e4-e1d08282c1fa",
+              "name": "status",
+              "type": "string",
+              "value": "fehler"
+            },
+            {
+              "id": "adc721bd-651f-5c10-b076-2ce3e8920da8",
+              "name": "hinweise",
+              "type": "string",
+              "value": "={{ $json.error }}"
+            },
+            {
+              "id": "f2cd1d63-30b0-530d-8087-6cf18a85e7e5",
+              "name": "bezahlt",
+              "type": "boolean",
+              "value": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2c8d517a-5d9b-5970-868f-9e9cc95b62cc",
+      "name": "Fehler vermerken",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "26433a56-b059-5b5d-8eb7-73214dd65ed6",
+              "name": "datei",
+              "type": "string",
+              "value": "={{ $('Rechnung hochladen').first().json.rechnung.filename }}"
+            },
+            {
+              "id": "cc6213d4-0467-59a0-88c3-7f2b73321f39",
+              "name": "status",
+              "type": "string",
+              "value": "kein_text"
+            },
+            {
+              "id": "d461821a-f1b8-5334-80e1-c9efe6f8444f",
+              "name": "hinweise",
+              "type": "string",
+              "value": "PDF ohne Textebene, von Hand erfassen"
+            },
+            {
+              "id": "20c074ce-6815-55e5-823f-623d3fae13e3",
+              "name": "bezahlt",
+              "type": "boolean",
+              "value": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ac1b5841-2b00-5cfb-b18b-673b861b5fc8",
+      "name": "Scan vermerken",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        960,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Kap24 Rechnungen"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "db0d9389-35b8-52a0-9422-9778fdde4ef6",
+      "name": "Rechnung speichern",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1220,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Rechnung hochladen": {
+      "main": [
+        [
+          {
+            "node": "Text auslesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text auslesen": {
+      "main": [
+        [
+          {
+            "node": "Text gefunden?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text gefunden?": {
+      "main": [
+        [
+          {
+            "node": "Felder auslesen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Scan vermerken",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Felder auslesen": {
+      "main": [
+        [
+          {
+            "node": "Prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fehler vermerken",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prüfen": {
+      "main": [
+        [
+          {
+            "node": "Rechnung speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scan vermerken": {
+      "main": [
+        [
+          {
+            "node": "Rechnung speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fehler vermerken": {
+      "main": [
+        [
+          {
+            "node": "Rechnung speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Felder auslesen",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Zurich"
+  },
+  "active": false
+}

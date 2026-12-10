@@ -1,0 +1,55 @@
+{
+  "id": "kap09domainsperr",
+  "name": "Kap09 Domain-Sperre",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "58bb2201-0ca1-5291-905c-79015d560e38",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1:5678/webhook/kap09-empfang",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "9cda3503-bc8c-5aa0-a420-d0c06b9f9b11",
+      "name": "Abruf",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Kap09 nur api.example.com"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Abruf",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -1,0 +1,83 @@
+{
+  "name": "Kap05 Zahl Komma",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "56e166f4-92ea-52a7-8deb-f9c16988a883",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"betrag\": \"1250,50\"\n}",
+        "options": {}
+      },
+      "id": "7dc5954d-28e4-5809-b574-b7d0e658f389",
+      "name": "Rohdaten",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0fc0c6dc-87f3-5d93-b3b7-e84842c434e5",
+              "name": "betrag_zahl",
+              "value": "={{ $json.betrag.toNumber() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0ef6b34e-2090-52ba-be03-f256f99442c9",
+      "name": "Umwandeln",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Rohdaten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rohdaten": {
+      "main": [
+        [
+          {
+            "node": "Umwandeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "id": "kap05zahlkomma01"
+}

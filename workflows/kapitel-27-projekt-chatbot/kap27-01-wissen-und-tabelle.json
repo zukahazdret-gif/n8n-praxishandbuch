@@ -1,0 +1,242 @@
+{
+  "id": "kap27Wissen00001",
+  "name": "Kap27 Wissen und Protokolltabelle",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f09805da-4bb8-52e8-8efd-a464b4d00520",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"dokumente\": [\n    {\n      \"datei\": \"faq.md\",\n      \"text\": \"# Häufige Fragen\\n\\n## Wie kann ich bezahlen?\\n\\nBar, mit Debitkarte, Kreditkarte oder Twint. Firmenkunden können auf Rechnung bezahlen, zahlbar innert 30 Tagen.\\n\\n## Repariert ihr auch Velos, die nicht bei euch gekauft wurden?\\n\\nJa, wir reparieren alle Marken, auch online gekaufte Velos. Rahmen aus Carbon reparieren wir nicht.\\n\\n## Habt ihr Ersatzteile an Lager?\\n\\nGängige Teile für Schaltung, Bremsen und Reifen haben wir an Lager. Spezielle Teile bestellen wir, das dauert meist 2 bis 5 Arbeitstage.\"\n    },\n    {\n      \"datei\": \"garantie.md\",\n      \"text\": \"# Garantie\\n\\n## Auf unsere Arbeit\\n\\nAuf Reparaturen und Services geben wir 6 Monate Garantie auf die Arbeit. Verschleißteile wie Reifen, Schläuche, Bremsbeläge, Ketten und Ritzel sind davon ausgenommen, ebenso Schäden durch Sturz oder Unfall.\\n\\n## Auf neue Velos\\n\\nAuf neue Velos aus unserem Laden gelten 2 Jahre Garantie, auf den Rahmen 5 Jahre. Für E-Bike-Akkus gelten 2 Jahre oder 500 Ladezyklen, je nachdem, was zuerst eintritt.\\n\\n## Im Garantiefall\\n\\nBring das Velo mit Kaufbeleg oder Reparaturquittung vorbei. Wir prüfen den Schaden innert 5 Arbeitstagen.\"\n    },\n    {\n      \"datei\": \"oeffnungszeiten.md\",\n      \"text\": \"# Öffnungszeiten und Kontakt\\n\\nVelowerkstatt Kettenblatt GmbH, Laden und Werkstatt am selben Ort. Stand: Dezember 2026.\\n\\n## Öffnungszeiten\\n\\n- Montag: geschlossen\\n- Dienstag bis Freitag: 8.00 bis 12.00 Uhr und 13.30 bis 18.30 Uhr\\n- Samstag: 9.00 bis 16.00 Uhr durchgehend\\n- Sonntag und Feiertage: geschlossen\\n\\n## Betriebsferien\\n\\nVom 24. Dezember bis und mit 2. Januar bleiben Laden und Werkstatt geschlossen.\\n\\n## Velo bringen ohne Termin\\n\\nOhne Termin nehmen wir Velos bis 30 Minuten vor Ladenschluss an. Für einen Service empfehlen wir einen Termin.\\n\\n## Kontakt\\n\\nE-Mail: werkstatt@kettenblatt.example. Termine vereinbarst du im Laden oder per E-Mail.\"\n    },\n    {\n      \"datei\": \"pflege.md\",\n      \"text\": \"# Pflege-Tipps\\n\\n## Kette\\n\\nÖle die Kette etwa alle 300 Kilometer und nach jeder Fahrt im Regen. Überschüssiges Öl wischst du mit einem Lappen ab.\\n\\n## Reifendruck\\n\\n- Stadt- und Tourenvelos: 3,5 bis 4,5 bar\\n- Mountainbikes: 1,5 bis 2,5 bar\\n- Rennvelos: 6 bis 8 bar\\n\\nDen genauen Bereich findest du auf der Flanke des Reifens.\\n\\n## Waschen\\n\\nWasch dein Velo nicht mit dem Hochdruckreiniger, das Wasser drückt Fett aus den Lagern. Besser sind Wasser, ein Schwamm und eine weiche Bürste.\\n\\n## E-Bike-Akku im Winter\\n\\nLagere den Akku bei 10 bis 20 Grad und mit 30 bis 60 Prozent Ladung. Lade ihn nach einer kalten Fahrt erst, wenn er Zimmertemperatur hat.\"\n    },\n    {\n      \"datei\": \"preise.md\",\n      \"text\": \"# Preise der Werkstatt 2027\\n\\nAlle Preise in Franken, inklusive MWST. Stand: Dezember 2026.\\n\\n## Services\\n\\n- Kleiner Service (Schaltung und Bremsen einstellen, Kette ölen, Sichtkontrolle): 89 Franken\\n- Großer Service (Kleiner Service, dazu Lager prüfen, Laufräder zentrieren, Reinigung): 169 Franken\\n- E-Bike-Service (Großer Service, dazu Akku- und Motortest mit Software-Update): 189 Franken\\n\\nErsatzteile und Material verrechnen wir zusätzlich.\\n\\n## Kleine Arbeiten\\n\\n- Schlauch wechseln, inklusive Schlauch: 25 Franken\\n- Bremsbeläge wechseln, pro Bremse, ohne Material: 20 Franken\\n- Arbeiten ohne Pauschale: 96 Franken pro Stunde, abgerechnet pro angefangene Viertelstunde\\n\\n## Express\\n\\nSoll die Arbeit am gleichen Tag fertig sein, berechnen wir einen Expresszuschlag von 30 Franken. Express gibt es nur für kleine Arbeiten und den Kleinen Service, nach Absprache.\"\n    },\n    {\n      \"datei\": \"reparatur-ablauf.md\",\n      \"text\": \"# Reparatur: Ablauf, Dauer und Abholung\\n\\n## Dauer\\n\\nNormalerweise ist dein Velo nach 3 Arbeitstagen fertig. Von März bis Mai dauert es bis zu 7 Arbeitstage.\\n\\n## Kostenvoranschlag\\n\\nWird eine Reparatur teurer als 150 Franken, rufen wir dich vorher an und warten auf dein Okay.\\n\\n## Abholung und Aufbewahrung\\n\\nSobald dein Velo fertig ist, schicken wir dir eine SMS. Fertige Velos bewahren wir 30 Tage kostenlos auf. Danach berechnen wir 5 Franken Lagergebühr pro Tag.\\n\\n## Hol- und Bringdienst\\n\\nIm Umkreis von 5 Kilometern holen wir dein Velo bei dir ab und bringen es zurück, für 20 Franken pro Weg.\"\n    },\n    {\n      \"datei\": \"umtausch.md\",\n      \"text\": \"# Umtausch und Rückgabe\\n\\n## Zubehör aus dem Laden\\n\\nUngebrauchtes Zubehör in der Originalverpackung tauschen wir innert 14 Tagen mit Kaufbeleg um oder stellen eine Gutschrift aus. Bargeld zahlen wir nicht zurück.\\n\\n## Velos und E-Bikes\\n\\nVelos und E-Bikes nehmen wir nur bei einem Mangel zurück. Es gelten die Regeln unter Garantie.\\n\\n## Im Onlineshop bestellt\\n\\nWas du in unserem Onlineshop bestellt hast, kannst du innert 14 Tagen zurücksenden. Die Kosten für die Rücksendung trägst du. Den Betrag erstatten wir innert 10 Tagen nach Eingang zurück.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "9a8bbb03-fb32-52e4-94fa-8913ac3c415b",
+      "name": "Unterlagen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "dokumente",
+        "options": {}
+      },
+      "id": "47956d21-ecb8-5248-855c-accde863bdcc",
+      "name": "Einzeln",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kap27_wissen"
+        },
+        "clearStore": true
+      },
+      "id": "b589d917-c9dd-5238-83b2-109816cc3a5b",
+      "name": "Wissen speichern",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "model": "bge-m3"
+      },
+      "id": "bb4ac7cf-2613-52af-9eea-564f0af2d512",
+      "name": "Embeddings Ollama",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        600,
+        320
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.text }}",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "datei",
+                "value": "={{ $json.datei }}"
+              }
+            ]
+          }
+        },
+        "textSplittingMode": "custom"
+      },
+      "id": "313ed074-b1be-547e-8217-1b49afde1c5b",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 300,
+        "chunkOverlap": 50,
+        "options": {}
+      },
+      "id": "6a7fe539-22fc-5321-b64b-79ef3d90ad63",
+      "name": "Recursive Character Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        860,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "Kap27 Chatprotokoll",
+        "columns": {
+          "column": [
+            {
+              "name": "zeit",
+              "type": "date"
+            },
+            {
+              "name": "sitzung",
+              "type": "string"
+            },
+            {
+              "name": "frage",
+              "type": "string"
+            },
+            {
+              "name": "antwort",
+              "type": "string"
+            },
+            {
+              "name": "uebergabe",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "id": "dec2c703-e254-5abb-8d7a-ef5271377575",
+      "name": "Protokolltabelle anlegen",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Unterlagen",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Protokolltabelle anlegen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unterlagen": {
+      "main": [
+        [
+          {
+            "node": "Einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einzeln": {
+      "main": [
+        [
+          {
+            "node": "Wissen speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Wissen speichern",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Wissen speichern",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

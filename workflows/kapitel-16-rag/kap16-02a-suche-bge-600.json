@@ -1,0 +1,331 @@
+{
+  "id": "kap16suchebge600",
+  "name": "Kap16 Suche bge-m3 600/100",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b0639eb2-0dd3-5460-8f13-b19a6a1f03b3",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"dokumente\": [\n    {\n      \"datei\": \"garantie-service.md\",\n      \"text\": \"# Garantie und Service: Schreinerei Holzer GmbH\\n\\nHier findest du, was nach der Lieferung gilt: Garantie, Mängel, Termine und Pflege. Stand: Januar 2027.\\n\\n## Garantie\\n\\nAuf unsere Arbeit und das verwendete Material gewähren wir zwei Jahre Garantie ab der Abnahme. Für Möbel aus unserer eigenen Werkstatt verlängert sich die Garantie auf fünf Jahre.\\n\\n## Mängel melden\\n\\nEntdeckst du einen Mangel, meldest du ihn innerhalb von 10 Tagen nach der Entdeckung schriftlich, am besten per E-Mail mit Fotos. Wir melden uns innerhalb von zwei Arbeitstagen und vereinbaren einen Termin. Nicht unter die Garantie fallen normale Abnutzung, Schäden durch falsche Pflege oder Nässe sowie Veränderungen durch Dritte.\\n\\n## Lieferzeiten\\n\\nFür Möbel nach Maß rechnen wir mit 8 bis 12 Wochen ab der Freigabe der Pläne. Reparaturen erledigen wir in der Regel innerhalb von 10 Arbeitstagen.\\n\\n## Termine verschieben\\n\\nEinen vereinbarten Termin kannst du bis 48 Stunden vorher kostenlos verschieben. Sagst du später ab oder bist du beim Termin nicht da, verrechnen wir eine Ausfallpauschale von 80 Franken.\\n\\n## Pflege\\n\\nMassivholz ölst du am besten einmal im Jahr. Unser Pflegeset mit Öl, Tuch und Anleitung kostet 39 Franken. Lackierte Flächen reinigst du nur feucht, ohne scharfe Putzmittel.\\n\\n## Öffnungszeiten der Werkstatt\\n\\nDie Werkstatt ist von Montag bis Freitag von 7.00 bis 12.00 Uhr und von 13.00 bis 17.00 Uhr geöffnet. Am Samstag ist sie geschlossen.\"\n    },\n    {\n      \"datei\": \"hausordnung.md\",\n      \"text\": \"# Hausordnung Wohnhaus Lindenweg 8\\n\\nDiese Hausordnung gilt für alle Mieterinnen und Mieter sowie ihre Gäste. Sie ist Bestandteil des Mietvertrags. Fragen beantwortet die Verwaltung Brändli Immobilien.\\n\\n## Ruhezeiten\\n\\nVon 12 bis 13 Uhr gilt Mittagsruhe, von 22 bis 7 Uhr Nachtruhe. In diesen Zeiten sind laute Tätigkeiten wie Bohren, Hämmern, Staubsaugen oder laute Musik nicht erlaubt. An Sonn- und Feiertagen sind laute Arbeiten den ganzen Tag untersagt.\\n\\n## Waschküche\\n\\nFür die Waschküche hängt ein Plan im Eingang. Jede Wohnung hat einen festen Waschtag. Wer tauschen möchte, spricht sich direkt mit der anderen Wohnung ab. Die Waschküche ist bis 21 Uhr zu verlassen. Nach dem Waschen reinigst du das Flusensieb des Tumblers und wischst den Boden trocken.\\n\\n## Velos und Kinderwagen\\n\\nVelos, Kinderwagen und Trottinetts gehören in den Velokeller im Untergeschoss. Im Treppenhaus und vor den Wohnungstüren dürfen keine Gegenstände stehen, weil sie den Fluchtweg versperren.\\n\\n## Kehricht und Recycling\\n\\nHauskehricht kommt nur in offiziellen Gebührensäcken in den Container beim Eingang. Die Abfuhr ist jeden Mittwoch. Grüngut wird alle zwei Wochen am Dienstag abgeholt. Karton stellst du gebündelt am ersten Freitag im Monat an die Straße.\\n\\n## Grillieren\\n\\nAuf den Balkonen sind nur Elektro- und Gasgrills erlaubt. Mit Holzkohle grillierst du ausschließlich an der Grillstelle im Garten. Nimm dabei Rücksicht auf die Nachbarn und lösche die Glut vollständig.\\n\\n## Haustiere\\n\\nKatzen und Kleintiere sind erlaubt. Für Hunde braucht es eine schriftliche Zustimmung der Verwaltung.\\n\\n## Schlüssel\\n\\nEinen verlorenen Schlüssel meldest du sofort der Verwaltung. Ein Ersatzschlüssel für die Schließanlage kostet 85 Franken.\"\n    },\n    {\n      \"datei\": \"preisliste-schreinerei.md\",\n      \"text\": \"# Preisliste 2027: Schreinerei Holzer GmbH\\n\\nGültig ab 1. Januar 2027. Alle Preise in Franken, zuzüglich Mehrwertsteuer.\\n\\n## Arbeitszeit\\n\\nDie Stunde eines Schreiners kostet 95 Franken, die Stunde eines Lernenden 55 Franken. Abgerechnet wird nach angefangener Viertelstunde. Arbeiten am Samstag kosten 25 Prozent Zuschlag. Für Notfalleinsätze außerhalb der Arbeitszeit berechnen wir 50 Prozent Zuschlag.\\n\\n## Anfahrt\\n\\nInnerhalb von 15 Kilometern ab Werkstatt verrechnen wir eine Anfahrtspauschale von 45 Franken. Für jeden weiteren Kilometer kommen 1.20 Franken dazu, gerechnet für die einfache Strecke.\\n\\n## Kleinreparaturen\\n\\nFür kleine Reparaturen bei dir zu Hause, die höchstens eine Stunde dauern, gilt eine Pauschale von 140 Franken. Die Anfahrt innerhalb von 15 Kilometern ist darin enthalten. Dauert die Arbeit länger, rechnen wir ab der zweiten Stunde nach Aufwand ab.\\n\\n## Kostenvoranschlag\\n\\nEin Kostenvoranschlag ist kostenlos, solange der Auftrag voraussichtlich unter 5 000 Franken liegt. Für größere Aufträge kostet er 150 Franken. Erteilst du uns danach den Auftrag, rechnen wir diesen Betrag vollständig an.\\n\\n## Material und Entsorgung\\n\\nHolz, Beschläge und Kleinmaterial verrechnen wir zu Tagespreisen. Alte Möbel und Bauteile entsorgen wir auf Wunsch für 60 Franken pro angefangenen Kubikmeter.\\n\\n## Zahlungsbedingungen\\n\\nUnsere Rechnungen sind innerhalb von 30 Tagen ohne Abzug zahlbar. Bezahlst du innerhalb von 10 Tagen, darfst du 2 Prozent Skonto abziehen. Bei Aufträgen über 10 000 Franken verlangen wir eine Anzahlung von 30 Prozent bei Auftragserteilung.\"\n    },\n    {\n      \"datei\": \"vereins-faq.md\",\n      \"text\": \"# Häufige Fragen: Velo-Club Aaretal\\n\\nDiese Seite beantwortet die Fragen, die uns neue und bisherige Mitglieder am häufigsten stellen. Stand: Januar 2027. Bei Unklarheiten hilft der Vorstand über das Kontaktformular auf der Website weiter.\\n\\n## Mitglied werden\\n\\nWer Mitglied werden möchte, füllt das Anmeldeformular auf der Website aus oder gibt es im Clublokal im Schachen ab. Vor dem Eintritt darfst du an zwei Probetrainings kostenlos und unverbindlich teilnehmen. Bring dazu ein verkehrstaugliches Velo und einen Helm mit. Über die Aufnahme entscheidet der Vorstand an seiner nächsten Sitzung.\\n\\n## Beiträge\\n\\nDer Jahresbeitrag beträgt für Erwachsene 90 Franken, für Jugendliche bis 18 Jahre 40 Franken und für Familien 180 Franken. Neue Mitglieder zahlen einmalig eine Eintrittsgebühr von 20 Franken. Die Beitragsrechnung kommt im Februar per E-Mail und ist bis zum 31. März zu bezahlen.\\n\\n## Austritt\\n\\nDer Austritt ist jeweils auf Ende Jahr möglich. Die Kündigung muss bis zum 30. September schriftlich beim Vorstand eingehen, per Brief oder E-Mail. Wer später kündigt, schuldet den vollen Beitrag für das folgende Jahr.\\n\\n## Trainings und Ausfahrten\\n\\nAm Dienstag um 18.30 Uhr startet das Rennvelo-Training beim Clublokal im Schachen. Am Donnerstag um 18.00 Uhr fährt die Mountainbike-Gruppe ab dem Parkplatz Waldhaus. Von Mai bis September gibt es zusätzlich jeden Samstag um 9.00 Uhr eine gemütliche Ausfahrt für alle. Bei unsicherem Wetter entscheidet die Trainingsleitung bis 16 Uhr in der Chatgruppe, ob das Training stattfindet.\\n\\nAn allen Clubausfahrten gilt Helmpflicht. Wer ohne Helm erscheint, kann nicht mitfahren.\\n\\n## Versicherung\\n\\nDie Unfallversicherung ist Sache jedes Mitglieds. Der Club hat eine Haftpflichtversicherung für seine eigenen Anlässe, sie ersetzt aber keine private Haftpflichtversicherung.\\n\\n## Clubbekleidung\\n\\nDas Clubtrikot kostet 75 Franken, die Hose 85 Franken. Bestellt wird zweimal im Jahr, im März und im September. Die Lieferung dauert etwa sechs Wochen.\\n\\n## Helfereinsatz\\n\\nJedes erwachsene Mitglied leistet pro Jahr einen Helfereinsatz von vier Stunden am Aaretal-Rennen im Juni. Wer keinen Einsatz leistet, zahlt eine Ersatzabgabe von 50 Franken.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "a1f4ab35-0085-5fc5-b05f-5af676b126aa",
+      "name": "Dokumente",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "dokumente",
+        "options": {}
+      },
+      "id": "0bfa8a49-4d2f-5443-a478-beb3ec30a2b9",
+      "name": "Einzeln",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kap16_t_bge600"
+        },
+        "clearStore": true
+      },
+      "id": "1a3f7acc-ee8e-55b6-9383-208e714ce5df",
+      "name": "Wissen speichern",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "bge-m3"
+      },
+      "id": "87b6b774-9d4a-5d36-9f65-ce784a6512ad",
+      "name": "Embeddings Ollama",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        600,
+        220
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.text }}",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "datei",
+                "value": "={{ $json.datei }}"
+              }
+            ]
+          }
+        },
+        "textSplittingMode": "custom"
+      },
+      "id": "44e2fce0-94df-5e49-a1d9-967cd5468a95",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        760,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 600,
+        "chunkOverlap": 100,
+        "options": {}
+      },
+      "id": "35df1599-4d5f-5c0e-8cea-9e63b4685243",
+      "name": "Recursive Character Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        860,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"fragen\": [\n    {\n      \"nr\": 1,\n      \"frage\": \"Kann ich beim Veloclub erst einmal mitfahren, bevor ich mich anmelde?\",\n      \"datei\": \"vereins-faq.md\",\n      \"stichwort\": \"Probetrainings\"\n    },\n    {\n      \"nr\": 2,\n      \"frage\": \"Bis wann muss ich kündigen, wenn ich nächstes Jahr nicht mehr im Club sein will?\",\n      \"datei\": \"vereins-faq.md\",\n      \"stichwort\": \"30. September\"\n    },\n    {\n      \"nr\": 3,\n      \"frage\": \"Was kostet es, wenn ihr bei mir zu Hause eine klemmende Schublade richtet und das nur eine halbe Stunde dauert?\",\n      \"datei\": \"preisliste-schreinerei.md\",\n      \"stichwort\": \"140 Franken\"\n    },\n    {\n      \"nr\": 4,\n      \"frage\": \"Gibt es einen Rabatt, wenn ich die Rechnung der Schreinerei schnell bezahle?\",\n      \"datei\": \"preisliste-schreinerei.md\",\n      \"stichwort\": \"Skonto\"\n    },\n    {\n      \"nr\": 5,\n      \"frage\": \"Zu welchen Zeiten darf ich in der Wohnung nicht bohren?\",\n      \"datei\": \"hausordnung.md\",\n      \"stichwort\": \"Mittagsruhe\"\n    },\n    {\n      \"nr\": 6,\n      \"frage\": \"Wo stelle ich mein Fahrrad im Haus ab?\",\n      \"datei\": \"hausordnung.md\",\n      \"stichwort\": \"Velokeller\"\n    },\n    {\n      \"nr\": 7,\n      \"frage\": \"Darf ich auf dem Balkon mit Holzkohle grillen?\",\n      \"datei\": \"hausordnung.md\",\n      \"stichwort\": \"Holzkohle\"\n    },\n    {\n      \"nr\": 8,\n      \"frage\": \"Wie lange habe ich Zeit, einen Fehler an meinem neuen Schrank zu reklamieren?\",\n      \"datei\": \"garantie-service.md\",\n      \"stichwort\": \"nach der Entdeckung\"\n    },\n    {\n      \"nr\": 9,\n      \"frage\": \"Ich kann den Montagetermin morgen früh doch nicht wahrnehmen. Kostet mich das etwas?\",\n      \"datei\": \"garantie-service.md\",\n      \"stichwort\": \"48 Stunden\"\n    },\n    {\n      \"nr\": 10,\n      \"frage\": \"Wann ist die nächste Generalversammlung des Veloclubs?\",\n      \"datei\": null,\n      \"stichwort\": null\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "e59fe12b-a898-5319-9b32-b14f79fe8cbc",
+      "name": "Fragen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        880,
+        0
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "fragen",
+        "options": {}
+      },
+      "id": "828cdf29-6ef4-5516-8946-f134bc5d5f08",
+      "name": "Je Frage",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "load",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kap16_t_bge600"
+        },
+        "prompt": "={{ $json.frage }}",
+        "topK": 4
+      },
+      "id": "10547eee-effd-5bfa-bd45-80467aa679d6",
+      "name": "Suchen",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "bge-m3"
+      },
+      "id": "d75c9263-59cb-533f-9031-20f24fe3e6c5",
+      "name": "Embeddings Ollama1",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        220
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Wertet die Suche aus: Auf welchem Platz steht der richtige Abschnitt?\nconst fragen = $('Fragen').first().json.fragen;\nconst treffer = $input.all();\nconst k = 4;\nconst zeilen = [];\nlet platz1 = 0, top4 = 0, wertbar = 0;\nfragen.forEach((f, i) => {\n  // Get Many liefert je Frage genau k Treffer, in der Reihenfolge der Fragen\n  const eigene = treffer.slice(i * k, i * k + k);\n  let rang = null;\n  eigene.forEach((t, r) => {\n    const d = t.json.document;\n    if (rang === null && f.datei && d.metadata.datei === f.datei\n        && d.pageContent.includes(f.stichwort)) rang = r + 1;\n  });\n  if (f.datei) {\n    wertbar++;\n    if (rang === 1) platz1++;\n    if (rang !== null) top4++;\n  }\n  zeilen.push({\n    nr: f.nr, frage: f.frage, erwartet: f.datei, rang,\n    platz1_datei: eigene[0] ? eigene[0].json.document.metadata.datei : null,\n    platz1_anfang: eigene[0] ? eigene[0].json.document.pageContent.slice(0, 70) : null,\n    scores: eigene.map(t => Math.round(t.json.score * 1000) / 1000),\n  });\n});\nreturn [{ json: { platz1, top4, von: wertbar, zeilen } }];\n"
+      },
+      "id": "3a4e5a6c-384c-5ada-827a-a1bcd8890884",
+      "name": "Auswerten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Dokumente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dokumente": {
+      "main": [
+        [
+          {
+            "node": "Einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einzeln": {
+      "main": [
+        [
+          {
+            "node": "Wissen speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Wissen speichern",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Wissen speichern",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wissen speichern": {
+      "main": [
+        [
+          {
+            "node": "Fragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fragen": {
+      "main": [
+        [
+          {
+            "node": "Je Frage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Je Frage": {
+      "main": [
+        [
+          {
+            "node": "Suchen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Suchen",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Suchen": {
+      "main": [
+        [
+          {
+            "node": "Auswerten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -1,0 +1,94 @@
+{
+  "id": "kap08echoschnitt",
+  "name": "Kap08 Test-Schnittstelle Echo",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "kap08-echo",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "id": "e5e57242-e93d-55d4-b0c6-ddca07e0a7de",
+      "name": "Echo",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "4192b8d9-41a0-57c8-8757-304854f61503"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d57b1780-2681-574d-ab11-efe9f9034cd5",
+              "name": "empfangen_um",
+              "value": "={{ $now.toFormat('HH:mm:ss.SSS') }}",
+              "type": "string"
+            },
+            {
+              "id": "2efa4d3a-083f-5c14-8e43-d5c619e9c732",
+              "name": "query",
+              "value": "={{ $json.query }}",
+              "type": "object"
+            },
+            {
+              "id": "30f3abc2-e009-55ab-a2ff-0166f23ea875",
+              "name": "kundennummer",
+              "value": "={{ $json.headers['x-kundennummer'] }}",
+              "type": "string"
+            },
+            {
+              "id": "8a89197c-c33a-553e-be85-1eabee66594e",
+              "name": "content_type",
+              "value": "={{ $json.headers['content-type'] }}",
+              "type": "string"
+            },
+            {
+              "id": "614c9d5b-7241-5679-ae82-c6f896567453",
+              "name": "body",
+              "value": "={{ $json.body }}",
+              "type": "object"
+            },
+            {
+              "id": "89bddfa2-2f4e-5b13-ab86-81f369c02b41",
+              "name": "typ_menge",
+              "value": "={{ typeof $json.body.menge }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3265702e-eda6-5311-a5a5-ac3ca7785a15",
+      "name": "Antwort bauen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Echo": {
+      "main": [
+        [
+          {
+            "node": "Antwort bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

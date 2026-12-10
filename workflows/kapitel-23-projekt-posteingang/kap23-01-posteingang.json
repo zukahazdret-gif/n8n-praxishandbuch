@@ -1,0 +1,543 @@
+{
+  "id": "kap23posteingang",
+  "name": "Kap23 Posteingang-Assistent",
+  "nodes": [
+    {
+      "parameters": {
+        "mailbox": "INBOX",
+        "postProcessAction": "read",
+        "format": "simple",
+        "options": {}
+      },
+      "id": "a2301000-0000-4000-8000-000000000001",
+      "name": "Neue Mail",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "imap": {
+          "name": "Kap23 IMAP Posteingang (Test)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a2301000-0000-4000-8000-0000000000a1",
+              "name": "absender",
+              "value": "={{ $json.from }}",
+              "type": "string"
+            },
+            {
+              "id": "a2301000-0000-4000-8000-0000000000a2",
+              "name": "betreff",
+              "value": "={{ $json.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "a2301000-0000-4000-8000-0000000000a3",
+              "name": "text",
+              "value": "={{ ($json.textPlain || '').trim().slice(0, 3000) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a2301000-0000-4000-8000-000000000002",
+      "name": "Mail vorbereiten",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "inputText": "=Von: {{ $json.absender }}\nBetreff: {{ $json.betreff }}\n\n{{ $json.text }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Rechnung",
+              "description": "Fragen zu Rechnungen, Zahlungen, Raten, Mahnungen oder zur Rechnungsadresse"
+            },
+            {
+              "category": "Termin",
+              "description": "Wunsch nach einem Termin, Verschiebung, Besichtigung, Ausmessen oder Montagetermin"
+            },
+            {
+              "category": "Beschwerde",
+              "description": "Ärger, Mängel, Schäden, Verspätung oder Kritik an unserer Arbeit oder Lieferung"
+            },
+            {
+              "category": "Spam",
+              "description": "Unerwünschte Werbung, Gewinnspiele, Betrugsversuche, Aufforderung zu Zahlung oder Daten über Links"
+            },
+            {
+              "category": "Newsletter",
+              "description": "Regelmäßige Rundschreiben von Verbänden, Lieferanten oder Messen mit Hinweis zum Abmelden"
+            }
+          ]
+        },
+        "options": {
+          "fallback": "other",
+          "batching": {
+            "batchSize": 1
+          }
+        }
+      },
+      "id": "a2301000-0000-4000-8000-000000000003",
+      "name": "Einordnen",
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0,
+          "think": false
+        }
+      },
+      "id": "a2301000-0000-4000-8000-000000000004",
+      "name": "Ollama Einordnen",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        440,
+        240
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a2301000-0000-4000-8000-0000000000b1",
+              "name": "kategorie",
+              "value": "Rechnung",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a2301000-0000-4000-8000-000000000011",
+      "name": "Als Rechnung",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        760,
+        -360
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a2301000-0000-4000-8000-0000000000b2",
+              "name": "kategorie",
+              "value": "Termin",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a2301000-0000-4000-8000-000000000012",
+      "name": "Als Termin",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        760,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a2301000-0000-4000-8000-0000000000b3",
+              "name": "kategorie",
+              "value": "Beschwerde",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a2301000-0000-4000-8000-000000000013",
+      "name": "Als Beschwerde",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        760,
+        -40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a2301000-0000-4000-8000-000000000014",
+      "name": "Keine Antwort",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        760,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a2301000-0000-4000-8000-0000000000b4",
+              "name": "kategorie",
+              "value": "Sonstiges",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a2301000-0000-4000-8000-000000000015",
+      "name": "Als Sonstiges",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        760,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "id": "a2301000-0000-4000-8000-000000000020",
+      "name": "Zusammenführen",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        1020,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Kategorie: {{ $json.kategorie }}\nVon: {{ $json.absender }}\nBetreff: {{ $json.betreff }}\n\n{{ $json.text }}",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "SystemMessagePromptTemplate",
+              "message": "Du schreibst Antwortentwürfe für die Schreinerei Holzer GmbH. Antworte höflich in der Sie-Form auf Deutsch, höchstens 80 Wörter. Sage keine Termine, Preise oder Gutschriften fest zu, sondern kündige eine Rückmeldung an. Gib nur den Text der Antwort aus, mit Anrede und Gruß, ohne Betreffzeile. Unterschreibe mit: Schreinerei Holzer GmbH"
+            }
+          ]
+        },
+        "batching": {
+          "batchSize": 1
+        }
+      },
+      "id": "a2301000-0000-4000-8000-000000000021",
+      "name": "Antwortentwurf",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1240,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0.3,
+          "think": false
+        }
+      },
+      "id": "a2301000-0000-4000-8000-000000000022",
+      "name": "Ollama Entwurf",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        1240,
+        120
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kap23freigabe001"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "absender": "={{ $('Zusammenführen').item.json.absender }}",
+            "betreff": "={{ $('Zusammenführen').item.json.betreff }}",
+            "text": "={{ $('Zusammenführen').item.json.text }}",
+            "kategorie": "={{ $('Zusammenführen').item.json.kategorie }}",
+            "entwurf": "={{ $json.text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "absender",
+              "displayName": "absender",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "betreff",
+              "displayName": "betreff",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "kategorie",
+              "displayName": "kategorie",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "entwurf",
+              "displayName": "entwurf",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "a2301000-0000-4000-8000-000000000023",
+      "name": "Zur Freigabe",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1500,
+        -120
+      ]
+    }
+  ],
+  "connections": {
+    "Neue Mail": {
+      "main": [
+        [
+          {
+            "node": "Mail vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail vorbereiten": {
+      "main": [
+        [
+          {
+            "node": "Einordnen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Einordnen": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Einordnen",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einordnen": {
+      "main": [
+        [
+          {
+            "node": "Als Rechnung",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Als Termin",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Als Beschwerde",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Keine Antwort",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Keine Antwort",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Als Sonstiges",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Als Rechnung": {
+      "main": [
+        [
+          {
+            "node": "Zusammenführen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Als Termin": {
+      "main": [
+        [
+          {
+            "node": "Zusammenführen",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Als Beschwerde": {
+      "main": [
+        [
+          {
+            "node": "Zusammenführen",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Als Sonstiges": {
+      "main": [
+        [
+          {
+            "node": "Zusammenführen",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Zusammenführen": {
+      "main": [
+        [
+          {
+            "node": "Antwortentwurf",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Entwurf": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Antwortentwurf",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Antwortentwurf": {
+      "main": [
+        [
+          {
+            "node": "Zur Freigabe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

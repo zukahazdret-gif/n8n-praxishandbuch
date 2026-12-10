@@ -1,0 +1,140 @@
+{
+  "id": "kap11gruppieren1",
+  "name": "Kap11 02 Gruppieren (JavaScript, alle Items)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "4056074e-d6de-56f3-b21e-ccdb87d02765",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"bestellungen\": [\n    {\n      \"nr\": 1001,\n      \"kunde\": \"Anna Keller\",\n      \"email\": \"anna@example.com\",\n      \"land\": \"CH\",\n      \"betrag\": 89.5,\n      \"status\": \"offen\",\n      \"datum\": \"2026-11-28\"\n    },\n    {\n      \"nr\": 1002,\n      \"kunde\": \"Bruno Meier\",\n      \"email\": \"bruno@example.com\",\n      \"land\": \"DE\",\n      \"betrag\": 640,\n      \"status\": \"bezahlt\",\n      \"datum\": \"2026-11-30\"\n    },\n    {\n      \"nr\": 1003,\n      \"kunde\": \"Carla Rossi\",\n      \"email\": \"carla@example.com\",\n      \"land\": \"AT\",\n      \"betrag\": 1250,\n      \"status\": \"offen\",\n      \"datum\": \"2026-12-01\"\n    },\n    {\n      \"nr\": 1004,\n      \"kunde\": \"Anna Keller\",\n      \"email\": \"anna@example.com\",\n      \"land\": \"CH\",\n      \"betrag\": 310,\n      \"status\": \"offen\",\n      \"datum\": \"2026-12-03\"\n    },\n    {\n      \"nr\": 1005,\n      \"kunde\": \"David Frei\",\n      \"email\": \"david@example.com\",\n      \"land\": \"CH\",\n      \"betrag\": 45,\n      \"status\": \"storniert\",\n      \"datum\": \"2026-12-04\"\n    },\n    {\n      \"nr\": 1006,\n      \"kunde\": \"Emil Brunner\",\n      \"email\": \"emil@example.com\",\n      \"land\": \"LI\",\n      \"betrag\": 120,\n      \"status\": \"bezahlt\",\n      \"datum\": \"2026-12-05\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "17109732-59ac-54c2-a5ca-53c68500f771",
+      "name": "Bestellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "bestellungen",
+        "include": "noOtherFields",
+        "options": {}
+      },
+      "id": "4272ecc9-c928-5f54-b6c0-69c1e3c6b6e8",
+      "name": "Aufteilen",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const gruppen = {};\n$input.all().forEach((item, index) => {\n  const b = item.json;\n  if (b.status === 'storniert') return;\n  const g = (gruppen[b.email] ??= {\n    kunde: b.kunde, email: b.email,\n    anzahl: 0, summe: 0, nummern: [], herkunft: [],\n  });\n  g.anzahl += 1;\n  g.summe += b.betrag;\n  g.nummern.push(b.nr);\n  g.herkunft.push({ item: index });\n});\nreturn Object.values(gruppen).map(({ herkunft, ...g }) => ({\n  json: { ...g, stammkunde: g.anzahl > 1 },\n  pairedItem: herkunft,\n}));"
+      },
+      "id": "72515d26-7ecb-530f-8833-99a9b9d61bbd",
+      "name": "Je Kunde gruppieren",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "439772c5-31f6-5f6a-944a-995fa8929b23",
+              "name": "kunde",
+              "value": "={{ $json.kunde }}",
+              "type": "string"
+            },
+            {
+              "id": "0d807321-2304-5ccd-98e4-525861b7fe00",
+              "name": "datum",
+              "value": "={{ $('Aufteilen').item.json.datum }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b42f0cd8-f3c3-5602-8aa3-612f4c876e2e",
+      "name": "Verknüpfung prüfen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        880,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Bestellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellungen": {
+      "main": [
+        [
+          {
+            "node": "Aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufteilen": {
+      "main": [
+        [
+          {
+            "node": "Je Kunde gruppieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Je Kunde gruppieren": {
+      "main": [
+        [
+          {
+            "node": "Verknüpfung prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

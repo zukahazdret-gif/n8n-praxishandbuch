@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velowerkstatt Kettenblatt: Chat</title>
+<style>
+  :root { --tinte: #1d1d1f; --grund: #f6f5f2; --akzent: #2f6b4f; --rand: #d9d6cf; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--grund); color: var(--tinte); }
+  main { max-width: 34rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.3rem; margin: 0 0 1rem; }
+  #verlauf { background: #fff; border: 1px solid var(--rand); border-radius: 12px;
+             padding: 1rem; min-height: 18rem; display: flex; flex-direction: column; gap: .6rem; }
+  .bot, .ich { padding: .5rem .8rem; border-radius: 10px; max-width: 85%; white-space: pre-wrap; }
+  .bot { background: #eef3f0; align-self: flex-start; }
+  .ich { background: var(--akzent); color: #fff; align-self: flex-end; }
+  .fehler { background: #fbe9e7; align-self: stretch; }
+  form { display: flex; gap: .5rem; margin-top: .8rem; }
+  input { flex: 1; padding: .6rem .8rem; border: 1px solid var(--rand); border-radius: 8px; font: inherit; }
+  button { padding: .6rem 1rem; border: 0; border-radius: 8px; background: var(--akzent); color: #fff; font: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Velowerkstatt Kettenblatt</h1>
+  <div id="verlauf" aria-live="polite"></div>
+  <form id="formular">
+    <input id="eingabe" autocomplete="off" placeholder="Deine Frage ..." required>
+    <button>Senden</button>
+  </form>
+</main>
+<script>
+  // Adresse des Chat Triggers (Production-URL, Workflow veröffentlicht)
+  const CHAT_URL = "http://127.0.0.1:5678/webhook/3a837471-4f4f-47aa-9565-e046b9548f1b/chat";
+  // Gleicher Text wie unter Initial Message(s) im Chat Trigger
+  const HINWEIS = [
+    "Hallo! Hier antwortet der KI-Assistent der Velowerkstatt Kettenblatt, kein Mensch. " +
+    "Er kennt nur unsere Unterlagen und kann sich irren.",
+    "Wir speichern den Chatverlauf, um deine Anfrage zu bearbeiten. Schreib bitte keine " +
+    "Gesundheits- oder Zahlungsdaten in den Chat. Mehr dazu: kettenblatt.example/datenschutz"
+  ];
+  const verlauf = document.getElementById("verlauf");
+  let sitzung = sessionStorage.getItem("sitzung");
+  if (!sitzung) { sitzung = crypto.randomUUID(); sessionStorage.setItem("sitzung", sitzung); }
+
+  function zeige(text, klasse) {
+    const d = document.createElement("div");
+    d.className = klasse;
+    d.textContent = text;            // nie innerHTML: Antworten bleiben reiner Text
+    verlauf.appendChild(d);
+    return d;
+  }
+  HINWEIS.forEach(t => zeige(t, "bot"));
+
+  document.getElementById("formular").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const feld = document.getElementById("eingabe");
+    const frage = feld.value.trim();
+    if (!frage) return;
+    feld.value = "";
+    zeige(frage, "ich");
+    const warte = zeige("...", "bot");
+    try {
+      const antwort = await fetch(CHAT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "sendMessage", sessionId: sitzung, chatInput: frage })
+      });
+      const daten = await antwort.json();
+      warte.textContent = daten.output ?? JSON.stringify(daten);
+    } catch (fehler) {
+      warte.className = "bot fehler";
+      warte.textContent = "Keine Antwort vom Chat: " + fehler.message;
+      console.error("Chat-Fehler", fehler);
+    }
+  });
+</script>
+</body>
+</html>

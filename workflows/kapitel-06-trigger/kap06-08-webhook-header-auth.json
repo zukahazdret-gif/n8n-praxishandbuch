@@ -1,0 +1,76 @@
+{
+  "id": "kap06webhookhead",
+  "name": "Kap06 Webhook mit Header Auth",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "kap06-geschuetzt",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "id": "9a27c895-2c13-545f-b3d5-5c046e4e5f43",
+      "name": "Geschützter Eingang",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "c452ebc7-9c4d-59cf-b3e8-2b589c71e7d0",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Kap06 Webhook X-Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d8fcb36b-951d-51e7-a944-d87f6b785b14",
+              "name": "angenommen",
+              "value": "={{ true }}",
+              "type": "boolean"
+            },
+            {
+              "id": "d07a4b30-4c3f-59d4-b56b-374ed770be30",
+              "name": "header_im_output",
+              "value": "={{ $json.headers['x-token'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "10b9d012-e169-5159-a09a-0368eecc9c45",
+      "name": "Antwort bauen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Geschützter Eingang": {
+      "main": [
+        [
+          {
+            "node": "Antwort bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

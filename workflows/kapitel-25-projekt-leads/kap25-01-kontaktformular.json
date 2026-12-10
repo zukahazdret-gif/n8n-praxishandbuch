@@ -1,0 +1,548 @@
+{
+  "id": "kap25kontakt0001",
+  "name": "Kap25 Kontaktformular",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Anfrage an die Schreinerei Holzer",
+        "formDescription": "Wir antworten in der Regel innert zwei Arbeitstagen.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "fieldName": "name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "E-Mail",
+              "fieldName": "email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Firma (falls vorhanden)",
+              "fieldName": "firma"
+            },
+            {
+              "fieldLabel": "Ihre Anfrage",
+              "fieldName": "nachricht",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "path": "kontakt",
+          "buttonLabel": "Senden",
+          "respondWithOptions": {
+            "values": {
+              "respondWith": "text",
+              "formSubmittedText": "Danke für Ihre Anfrage. Wir melden uns."
+            }
+          }
+        }
+      },
+      "id": "e7e4edf5-c043-54d1-81d5-d341c2261e53",
+      "name": "Kontaktformular",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "6d1b5c5f-25b2-4d6f-8e10-25f1e1b25b01"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6e827f33-1b89-5596-8572-eb557f90290b",
+              "name": "name",
+              "type": "string",
+              "value": "={{ $json.name.trim() }}"
+            },
+            {
+              "id": "787e5167-b962-5798-9fa9-fb8f17db6268",
+              "name": "email",
+              "type": "string",
+              "value": "={{ $json.email.trim().toLowerCase() }}"
+            },
+            {
+              "id": "056b8f26-186c-537c-a3ab-a83fdc85a394",
+              "name": "firma",
+              "type": "string",
+              "value": "={{ ($json.firma ?? '').trim() }}"
+            },
+            {
+              "id": "0d1c048a-1324-5df0-b833-f98a26f072d9",
+              "name": "nachricht",
+              "type": "string",
+              "value": "={{ $json.nachricht.trim() }}"
+            },
+            {
+              "id": "ef2e7aaa-6db9-56dd-bf73-9a16e784d9b6",
+              "name": "eingang",
+              "type": "string",
+              "value": "={{ $json.submittedAt }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "edf11732-35af-5711-a9ce-20a168e09835",
+      "name": "Felder bereinigen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Kap25 Leads"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "condition": "eq",
+              "keyValue": "={{ $json.email }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "0e2abf1c-5d30-54e4-906a-10879a67497a",
+      "name": "Kontakt suchen",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "bb226fdb-10ea-52f0-af43-924e3781571e",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3ed624af-b3f2-599b-9bed-2125b8d29147",
+      "name": "Schon in der Liste?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Kap25 Leads"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "anfragen": "={{ $json.anfragen + 1 }}",
+            "nachricht": "={{ $json.nachricht }}\n\n--- {{ $now.toFormat('dd.LL.yyyy') }}:\n{{ $('Felder bereinigen').item.json.nachricht }}",
+            "eingang": "={{ $('Felder bereinigen').item.json.eingang }}",
+            "status": "neu",
+            "wiedervorlage": "={{ $now.plus({ days: 1 }).toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "anfragen",
+              "displayName": "anfragen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nachricht",
+              "displayName": "nachricht",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "eingang",
+              "displayName": "eingang",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "wiedervorlage",
+              "displayName": "wiedervorlage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "413a5ad0-1a5c-55d5-addd-db19b7e5d359",
+      "name": "Anfrage zählen",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        900,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "n8n@holzer.example",
+        "toEmail": "vertrieb@holzer.example",
+        "subject": "=Erneute Anfrage von {{ $json.name }} ({{ $json.anfragen }}. Anfrage)",
+        "emailFormat": "text",
+        "text": "={{ $json.name }} ({{ $json.email }}) hat wieder geschrieben:\n\n{{ $json.nachricht }}\n\nThema bisher: {{ $json.thema }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "5d8dcbe3-8f53-5401-910b-e814c29eb207",
+      "name": "Bekannten Kontakt melden",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1140,
+        -160
+      ],
+      "credentials": {
+        "smtp": {
+          "name": "Kap24/25 SMTP lokal (Test)"
+        }
+      },
+      "webhookId": "6d1b5c5f-25b2-4d6f-8e10-25f1e1b25b02"
+    },
+    {
+      "parameters": {
+        "text": "=Firma: {{ $('Felder bereinigen').item.json.firma }}\nAnfrage: {{ $('Felder bereinigen').item.json.nachricht }}",
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"thema\": {\n      \"type\": \"string\",\n      \"enum\": [\"Neuauftrag\", \"Reparatur\",\n        \"Reklamation\", \"Bewerbung\", \"Werbung\",\n        \"Sonstiges\"]\n    },\n    \"dringlichkeit\": {\n      \"type\": \"string\",\n      \"enum\": [\"hoch\", \"mittel\", \"niedrig\"]\n    },\n    \"budget_chf\": { \"type\": \"number\" },\n    \"zusammenfassung\": { \"type\": \"string\" }\n  },\n  \"required\": [\"thema\", \"dringlichkeit\",\n    \"budget_chf\", \"zusammenfassung\"]\n}",
+        "options": {
+          "systemPromptTemplate": "Du bewertest Anfragen an die Schreinerei Holzer GmbH.\nThema:\n- Neuauftrag: neue Arbeit, Angebot oder Offerte gewünscht\n- Reparatur: Vorhandenes soll repariert werden\n- Reklamation: Kunde beschwert sich über eine Arbeit,\n  die wir ausgeführt haben\n- Bewerbung: jemand sucht eine Stelle oder Lehrstelle\n- Werbung: jemand will uns etwas verkaufen\n- Sonstiges: alles andere\nDringlichkeit:\n- hoch: Schaden, Sicherheitsproblem oder Termin\n  in den nächsten 7 Tagen\n- mittel: jeder andere Auftrag, jede Offerte,\n  Reparatur oder Reklamation, auch ohne Eile\n- niedrig: nur allgemeine Fragen, Werbung und\n  Bewerbungen\nbudget_chf: Betrag, den der Kunde für die gewünschte\nArbeit ausgeben will, bei einer Spanne der höhere\nWert. Nennt er keinen, 0.\nzusammenfassung: ein kurzer Satz auf Deutsch."
+        }
+      },
+      "id": "6d30085d-f609-5453-a445-fb8bdea32ff6",
+      "name": "Anfrage bewerten",
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        900,
+        100
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0,
+          "think": false
+        }
+      },
+      "id": "67ce41ad-0b7f-505b-a390-090f2a41c42b",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        900,
+        320
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "05c83008-d3dc-5e68-b3d5-f4f2c3135cf3",
+              "name": "output",
+              "type": "object",
+              "value": "={{ { thema: 'Sonstiges', dringlichkeit: 'mittel', budget_chf: 0, zusammenfassung: 'KI-Bewertung fehlgeschlagen' } }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5783fd78-4453-56d4-b9f7-6694eb81abae",
+      "name": "Ohne Bewertung",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1140,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// KI-Bewertung übernehmen, danach feste Regeln\nconst k = $('Felder bereinigen').item.json;\nconst b = $json.output;\nlet dringlichkeit = b.dringlichkeit;\n// Aufträge sind nie „niedrig“\nconst auftrag = ['Neuauftrag', 'Reparatur',\n  'Reklamation'];\nif (dringlichkeit === 'niedrig'\n  && auftrag.includes(b.thema)) {\n  dringlichkeit = 'mittel';\n}\nconst tage = { hoch: 1, mittel: 3, niedrig: 7 };\nreturn { json: { ...k, thema: b.thema, dringlichkeit,\n  budget_chf: b.budget_chf,\n  zusammenfassung: b.zusammenfassung,\n  status: 'neu', anfragen: 1,\n  wiedervorlage: $now.plus({\n    days: tage[dringlichkeit] }).toISO() } };\n"
+      },
+      "id": "a52ea45e-8713-5dfb-b5ac-547e42975862",
+      "name": "Lead zusammenstellen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1140,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Kap25 Leads"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "a8f0a73b-8186-55af-a4ee-03861c996330",
+      "name": "Lead speichern",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1380,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "n8n@holzer.example",
+        "toEmail": "vertrieb@holzer.example",
+        "subject": "=[{{ $json.dringlichkeit }}] {{ $json.thema }}: {{ $json.name }}",
+        "emailFormat": "text",
+        "text": "={{ $json.name }}, {{ $json.firma || 'ohne Firma' }}, {{ $json.email }}\nBudget: {{ $json.budget_chf ? 'CHF ' + $json.budget_chf : 'nicht genannt' }}\nKurz: {{ $json.zusammenfassung }}\n\n{{ $json.nachricht }}\n\nWiedervorlage: {{ DateTime.fromISO($('Lead zusammenstellen').item.json.wiedervorlage).toFormat('dd.LL.yyyy') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "1d1b7561-91f5-58ad-aa65-8977e057aa3a",
+      "name": "Neuen Lead melden",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1620,
+        100
+      ],
+      "credentials": {
+        "smtp": {
+          "name": "Kap24/25 SMTP lokal (Test)"
+        }
+      },
+      "webhookId": "6d1b5c5f-25b2-4d6f-8e10-25f1e1b25b03"
+    }
+  ],
+  "connections": {
+    "Kontaktformular": {
+      "main": [
+        [
+          {
+            "node": "Felder bereinigen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Felder bereinigen": {
+      "main": [
+        [
+          {
+            "node": "Kontakt suchen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kontakt suchen": {
+      "main": [
+        [
+          {
+            "node": "Schon in der Liste?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schon in der Liste?": {
+      "main": [
+        [
+          {
+            "node": "Anfrage zählen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Anfrage bewerten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anfrage zählen": {
+      "main": [
+        [
+          {
+            "node": "Bekannten Kontakt melden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anfrage bewerten": {
+      "main": [
+        [
+          {
+            "node": "Lead zusammenstellen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ohne Bewertung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ohne Bewertung": {
+      "main": [
+        [
+          {
+            "node": "Lead zusammenstellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead zusammenstellen": {
+      "main": [
+        [
+          {
+            "node": "Lead speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead speichern": {
+      "main": [
+        [
+          {
+            "node": "Neuen Lead melden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Anfrage bewerten",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Zurich"
+  },
+  "active": false
+}

@@ -1,0 +1,107 @@
+{
+  "id": "kap08wechselkurs",
+  "name": "Kap08 Wechselkurs holen",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "18e78fcc-e7cb-59c6-9721-b90982d955e9",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.frankfurter.dev/v1/latest",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "base",
+              "value": "CHF"
+            },
+            {
+              "name": "symbols",
+              "value": "EUR,USD"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "14cad7ce-0017-5a88-9cae-3fb7b9280fe1",
+      "name": "Kurse holen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ed3ddbc6-300f-5747-9f43-e8a14d20ee82",
+              "name": "kursdatum",
+              "value": "={{ $json.date }}",
+              "type": "string"
+            },
+            {
+              "id": "d57fa40b-d2cc-5724-9915-5d3199d97230",
+              "name": "preis_chf",
+              "value": "={{ 250 }}",
+              "type": "number"
+            },
+            {
+              "id": "c81a91ff-5674-5635-9ba6-681fb7323137",
+              "name": "preis_eur",
+              "value": "={{ (250 * $json.rates.EUR).round(2) }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c524a3db-71c7-5722-a483-2130b2cf79ca",
+      "name": "Preis umrechnen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Kurse holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kurse holen": {
+      "main": [
+        [
+          {
+            "node": "Preis umrechnen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

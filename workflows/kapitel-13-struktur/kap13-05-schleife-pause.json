@@ -1,0 +1,196 @@
+{
+  "id": "kap13schleife001",
+  "name": "Kap13 Loop Over Items mit Pause",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "40c795e0-2f18-5932-bec4-649ad002e81f",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"empfaenger\": [\n    { \"name\": \"Anna\" },\n    { \"name\": \"Bruno\" },\n    { \"name\": \"Carla\" },\n    { \"name\": \"David\" },\n    { \"name\": \"Emil\" }\n  ]\n}",
+        "options": {}
+      },
+      "id": "250c8e69-cf38-5a54-bd34-a0e29ec77ab5",
+      "name": "Empfänger",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "empfaenger",
+        "include": "noOtherFields",
+        "options": {}
+      },
+      "id": "0877eb17-5811-52ec-8ecd-90799367a799",
+      "name": "Einzeln",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 2,
+        "options": {}
+      },
+      "id": "5a182664-1b46-56ac-ad84-ce0c2641c2c0",
+      "name": "Je zwei",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f72f41c9-bc03-5caf-b1fe-35ce5a80c98a",
+              "name": "paket",
+              "value": "={{ $runIndex + 1 }}",
+              "type": "number"
+            },
+            {
+              "id": "a1922a79-e0c1-5b91-840c-829515022019",
+              "name": "zeit",
+              "value": "={{ $now.toFormat('HH:mm:ss') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "id": "c9edcf6d-0c19-5187-a782-a879c33ebdd3",
+      "name": "Paket senden",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        900,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "seconds"
+      },
+      "id": "b4647dee-2db0-5ca9-b226-3fd884de0feb",
+      "name": "2 Sekunden Pause",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        100
+      ],
+      "webhookId": "7e87e189-bad9-5ad9-b83c-6e15b66f3cff"
+    },
+    {
+      "parameters": {},
+      "id": "a4926754-4146-57d6-9b41-c4415920c31b",
+      "name": "Fertig",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        900,
+        -100
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Empfänger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Empfänger": {
+      "main": [
+        [
+          {
+            "node": "Einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einzeln": {
+      "main": [
+        [
+          {
+            "node": "Je zwei",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Je zwei": {
+      "main": [
+        [
+          {
+            "node": "Fertig",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Paket senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paket senden": {
+      "main": [
+        [
+          {
+            "node": "2 Sekunden Pause",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2 Sekunden Pause": {
+      "main": [
+        [
+          {
+            "node": "Je zwei",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

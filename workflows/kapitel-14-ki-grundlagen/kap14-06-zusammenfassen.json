@@ -1,0 +1,118 @@
+{
+  "id": "kap14zusammenf01",
+  "name": "Kap 14 Summarization Chain",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "be1794e1-ccce-5ca0-8ab9-f9374e4d71f8",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"text\": \"Protokoll der Mitgliederversammlung des Turnvereins Lindenberg vom 28. November 2026. Anwesend waren 42 Mitglieder, die Versammlung war damit beschlussfähig. Die Präsidentin Sandra Meier eröffnete die Sitzung um 19.30 Uhr und begrüßte besonders die neuen Mitglieder der Jugendriege.\\n\\nZum Jahresbericht: Der Verein hat im laufenden Jahr 18 neue Mitglieder gewonnen und zählt jetzt 236 Mitglieder. Die Jugendriege ist mit 61 Kindern so groß wie nie. Das Sommerfest musste wegen Unwetter um eine Woche verschoben werden, war dann aber mit rund 400 Gästen gut besucht. Der Reinerlös von 3 850 Franken fließt in neue Matten für die Halle.\\n\\nZur Jahresrechnung: Der Kassier Thomas Huber legte die Rechnung vor. Den Einnahmen von 48 200 Franken stehen Ausgaben von 45 900 Franken gegenüber. Der Gewinn von 2 300 Franken wird dem Vereinsvermögen gutgeschrieben. Die Revisoren empfahlen die Annahme der Rechnung. Die Versammlung genehmigte die Jahresrechnung einstimmig und erteilte dem Vorstand Entlastung.\\n\\nZum Budget und zu den Beiträgen: Weil die Hallenmiete der Gemeinde ab 2027 um 15 Prozent steigt, schlug der Vorstand vor, den Jahresbeitrag für Erwachsene von 120 auf 135 Franken zu erhöhen. Der Beitrag für Kinder bleibt bei 60 Franken. Nach kurzer Diskussion wurde der Antrag mit 37 Ja-Stimmen, 3 Nein-Stimmen und 2 Enthaltungen angenommen.\\n\\nZu den Wahlen: Die Aktuarin Claudia Frei tritt nach acht Jahren zurück. Als Nachfolger wurde Lukas Brändli einstimmig gewählt. Die übrigen Vorstandsmitglieder stellten sich für eine weitere Amtszeit zur Verfügung und wurden in globo bestätigt.\\n\\nUnter Verschiedenes wurde angeregt, für die Jugendriege einen zweiten Trainingsabend einzuführen. Der Vorstand prüft bis Ende Februar, ob die Halle am Donnerstag frei ist und ob sich genug Leiterinnen und Leiter finden. Die nächste Mitgliederversammlung findet im November 2027 statt. Die Präsidentin schloss die Sitzung um 21.05 Uhr.\"\n}",
+        "options": {}
+      },
+      "id": "b98bfe01-a7c9-5e61-af01-d97bd1ad45dc",
+      "name": "Protokoll",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operationMode": "nodeInputJson",
+        "chunkingMode": "simple",
+        "chunkSize": 1000,
+        "chunkOverlap": 200,
+        "options": {
+          "summarizationMethodAndPrompts": {
+            "values": {
+              "summarizationMethod": "map_reduce",
+              "combineMapPrompt": "Fasse den folgenden Text in zwei Sätzen auf Deutsch zusammen:\n\n\"{text}\"\n\nZUSAMMENFASSUNG:",
+              "prompt": "Fasse die folgenden Teilzusammenfassungen in höchstens vier Stichpunkten auf Deutsch zusammen. Nenne alle Beschlüsse:\n\n\"{text}\"\n\nSTICHPUNKTE:"
+            }
+          }
+        }
+      },
+      "id": "c1f293ad-e307-5dbc-858f-86e74243c0fb",
+      "name": "Summarization Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainSummarization",
+      "typeVersion": 2.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0,
+          "think": false
+        }
+      },
+      "id": "f6aff6b3-e6a1-501c-88f2-4133296adbf5",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        440,
+        240
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarization Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Protokoll",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protokoll": {
+      "main": [
+        [
+          {
+            "node": "Summarization Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

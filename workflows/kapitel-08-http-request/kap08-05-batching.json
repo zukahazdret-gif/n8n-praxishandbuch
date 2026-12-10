@@ -1,0 +1,116 @@
+{
+  "id": "kap08batching001",
+  "name": "Kap08 Batching",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "eef733e3-0f20-50b2-8581-f483fdffb006",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"bestellungen\": [\n    {\n      \"nr\": 1001,\n      \"artikel\": \"Eichentisch\"\n    },\n    {\n      \"nr\": 1002,\n      \"artikel\": \"Stuhl\"\n    },\n    {\n      \"nr\": 1003,\n      \"artikel\": \"Regal\"\n    },\n    {\n      \"nr\": 1004,\n      \"artikel\": \"Bank\"\n    },\n    {\n      \"nr\": 1005,\n      \"artikel\": \"Schrank\"\n    },\n    {\n      \"nr\": 1006,\n      \"artikel\": \"Kommode\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "9cca5c3a-f023-5fff-9fbb-dc075dfd702e",
+      "name": "Bestellungen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "bestellungen",
+        "options": {}
+      },
+      "id": "f24487ff-9b2a-5a34-8be5-4d46babb63d2",
+      "name": "Aufteilen",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/kap08-echo",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "nr",
+              "value": "={{ $json.nr }}"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 2,
+              "batchInterval": 1000
+            }
+          }
+        }
+      },
+      "id": "30ef3785-1ea9-5873-8817-57d323eb31cb",
+      "name": "Je zwei pro Sekunde",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Bestellungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellungen": {
+      "main": [
+        [
+          {
+            "node": "Aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufteilen": {
+      "main": [
+        [
+          {
+            "node": "Je zwei pro Sekunde",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

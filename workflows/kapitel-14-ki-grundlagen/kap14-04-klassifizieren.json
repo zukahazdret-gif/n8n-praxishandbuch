@@ -1,0 +1,199 @@
+{
+  "id": "kap14klassifiz01",
+  "name": "Kap 14 Text Classifier",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c28e2719-94dc-5bdf-9766-1179e5754de9",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    \"json\": {\n      \"text\": \"Ihre Rechnung RE-2026-0398 enthält zwei Positionen doppelt. Bitte korrigieren Sie das.\"\n    }\n  },\n  {\n    \"json\": {\n      \"text\": \"Könnten Sie nächste Woche Dienstag oder Mittwoch zum Ausmessen kommen?\"\n    }\n  },\n  {\n    \"json\": {\n      \"text\": \"Der neue Schrank hat einen Kratzer an der Tür, das war bei der Lieferung schon so.\"\n    }\n  },\n  {\n    \"json\": {\n      \"text\": \"Wir sind eine Agentur für Suchmaschinenoptimierung und haben ein Angebot für Sie.\"\n    }\n  }\n];"
+      },
+      "id": "73e8aabc-ccfd-5374-ba53-fc46bb89714f",
+      "name": "Posteingang",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.text }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Rechnung",
+              "description": "Fragen oder Fehler zu Rechnungen und Zahlungen"
+            },
+            {
+              "category": "Termin",
+              "description": "Terminwünsche, Besichtigungen, Verschiebungen"
+            },
+            {
+              "category": "Reklamation",
+              "description": "Mängel, Schäden, Beschwerden über unsere Arbeit"
+            }
+          ]
+        },
+        "options": {
+          "fallback": "other"
+        }
+      },
+      "id": "587b987c-c678-5819-b7d2-e59572c71f4b",
+      "name": "Text Classifier",
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0,
+          "think": false
+        }
+      },
+      "id": "550eb1cc-dd4f-5952-b870-c387ff1a9f19",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        440,
+        240
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "1149fec7-589a-55c1-89de-856a80da36f3",
+      "name": "Rechnung",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a8f675f8-2ee8-56c2-be68-408fbdfc6d5e",
+      "name": "Termin",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        880,
+        160
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d490d7db-5a10-533f-b8bc-5b646db915c2",
+      "name": "Reklamation",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        880,
+        320
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "410879b4-f2bd-5f67-aec6-09e0833f5dbb",
+      "name": "Andere",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        880,
+        480
+      ]
+    }
+  ],
+  "connections": {
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Posteingang",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Posteingang": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "Rechnung",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Termin",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reklamation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Andere",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

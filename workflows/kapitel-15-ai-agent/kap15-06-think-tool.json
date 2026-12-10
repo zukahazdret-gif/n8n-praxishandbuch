@@ -1,0 +1,133 @@
+{
+  "id": "kap15thinktool01",
+  "name": "Kap 15 Think Tool",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "feec568b-8b78-595f-98b0-9f6410904e5a",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"frage\": \"Jakob sieht Anna an. Anna sieht Georg an. Jakob ist verheiratet, Georg nicht. Ob Anna verheiratet ist, wissen wir nicht. Sieht eine verheiratete Person eine unverheiratete an?\"\n}",
+        "options": {}
+      },
+      "id": "25b4bb96-a547-59ab-ab71-b2ae8357fd67",
+      "name": "Frage",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.frage }}",
+        "options": {
+          "systemMessage": "Du bist der Assistent der Schreinerei Holzer GmbH. Antworte kurz und auf Deutsch.",
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "2ce67a57-7d9b-5182-b6f2-8e81f31b814d",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0,
+          "think": false
+        }
+      },
+      "id": "3e794225-3651-5ad6-b422-b0d07a693018",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        440,
+        240
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "0edc16d9-e8a6-5602-b4a2-0e23880cf39d",
+      "name": "Think",
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Frage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frage": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -1,0 +1,83 @@
+{
+  "id": "kap12tippfehler1",
+  "name": "Kap12 Tippfehler im Node-Namen",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "41f49c87-45d2-5f78-95a9-b17f1c3278eb",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"nummer\": \"B-1043\",\n  \"betrag\": 89.5\n}",
+        "options": {}
+      },
+      "id": "939159b1-067f-50a8-afd4-acb5bf219f18",
+      "name": "Bestellung",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "25063533-4afc-5cbd-84b0-d9e0251b8d89",
+              "name": "summe",
+              "value": "={{ $('Bestellungen').item.json.betrag }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "44b35d29-6821-54ad-bc71-a8db928ebd34",
+      "name": "Rechnung",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        440,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Bestellung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellung": {
+      "main": [
+        [
+          {
+            "node": "Rechnung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

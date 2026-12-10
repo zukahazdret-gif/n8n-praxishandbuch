@@ -1,0 +1,48 @@
+{
+  "id": "kap10mehrdatei01",
+  "name": "Kap10 11 Mehrere Dateien mit Muster lesen",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "325f9112-d484-5eab-9726-c77fa6f622ae",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/*.pdf",
+        "options": {}
+      },
+      "id": "de9d9972-b00a-5efa-abf8-bfed7d900e24",
+      "name": "Alle PDFs lesen",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Alle PDFs lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

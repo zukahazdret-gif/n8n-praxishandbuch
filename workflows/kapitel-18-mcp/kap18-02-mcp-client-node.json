@@ -1,0 +1,61 @@
+{
+  "id": "kap18mcpclient01",
+  "name": "Kap18 MCP Client ohne KI",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "5c0f6e1a-18a1-4c2b-9d02-0a18c0de0001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "endpointUrl": "http://localhost:5678/mcp/kap18-werkzeuge",
+        "authentication": "bearerAuth",
+        "tool": {
+          "__rl": true,
+          "mode": "id",
+          "value": "lagerbestand"
+        },
+        "inputMode": "json",
+        "jsonInput": "{\n  \"artikelnummer\": \"FS-210\"\n}",
+        "options": {}
+      },
+      "id": "5c0f6e1a-18a1-4c2b-9d02-0a18c0de0002",
+      "name": "Lager abfragen",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "name": "Kap18 MCP Bearer"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Lager abfragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -1,0 +1,161 @@
+{
+  "name": "Kap05 Fruehere Nodes",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "2e6da298-4ac7-5deb-9701-9314a5891e15",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"kunden\": [\n    {\n      \"kundennr\": \"K-101\",\n      \"name\": \"Anna Keller\",\n      \"ort\": \"Aarau\",\n      \"stunden\": 3.5,\n      \"stundensatz\": 95\n    },\n    {\n      \"kundennr\": \"K-102\",\n      \"name\": \"Bruno Meier\",\n      \"ort\": \"Zürich\",\n      \"stunden\": 2,\n      \"stundensatz\": 95\n    },\n    {\n      \"kundennr\": \"K-103\",\n      \"name\": \"Carla Rossi\",\n      \"ort\": \"Baden\",\n      \"stunden\": 6,\n      \"stundensatz\": 110\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "cfd1ca2a-fb66-5dcc-8744-7664aa3a57f6",
+      "name": "Kundenliste",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "kunden",
+        "include": "noOtherFields",
+        "options": {}
+      },
+      "id": "fe33026e-3255-5dbf-8ba4-9b1e353fc07c",
+      "name": "Liste aufteilen",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "495d7375-91b8-5a1c-9d86-7916004bed5e",
+              "name": "kundennr",
+              "value": "={{ $json.kundennr }}",
+              "type": "string"
+            },
+            {
+              "id": "c917a897-769b-559f-b70a-9ba0a266c191",
+              "name": "betrag",
+              "value": "={{ $json.stunden * $json.stundensatz }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2ff555be-8831-580b-b9dd-862855ec3053",
+      "name": "Kurzfassung",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "40f23fda-c4a0-544b-9a8d-919bc4a4eadf",
+              "name": "name",
+              "value": "={{ $('Liste aufteilen').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "ff47ad58-6fbf-52c3-9268-986d0d7211c8",
+              "name": "erster",
+              "value": "={{ $('Liste aufteilen').first().json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "3d1d5854-c10e-5243-87cb-c73065d2a53e",
+              "name": "text",
+              "value": "={{ $json.kundennr }}: {{ $json.betrag.toFixed(2) }} CHF",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6b1a4376-5955-5e03-9165-76562de97dec",
+      "name": "Rechnungstext",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        960,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Kundenliste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kundenliste": {
+      "main": [
+        [
+          {
+            "node": "Liste aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Liste aufteilen": {
+      "main": [
+        [
+          {
+            "node": "Kurzfassung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kurzfassung": {
+      "main": [
+        [
+          {
+            "node": "Rechnungstext",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "id": "kap05fruehereno1"
+}

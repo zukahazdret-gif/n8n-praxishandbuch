@@ -1,0 +1,68 @@
+{
+  "id": "kap06webhookbasi",
+  "name": "Kap06 Webhook mit Basic Auth",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "kap06-basic",
+        "authentication": "basicAuth",
+        "options": {}
+      },
+      "id": "154e7139-7dc7-586a-9fff-1a7a74c848ed",
+      "name": "Eingang mit Passwort",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "2e7704b7-c95b-5c3c-b96e-f7d95a054930",
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Kap06 Webhook Basic"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a7652f39-4ee5-53cb-b82e-f298380b5cb4",
+              "name": "nachricht",
+              "value": "={{ $json.body.nachricht }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bfe272ad-f7ec-5dd1-b02d-e2111c59e196",
+      "name": "Anfrage aufbereiten",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Eingang mit Passwort": {
+      "main": [
+        [
+          {
+            "node": "Anfrage aufbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

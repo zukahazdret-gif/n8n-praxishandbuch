@@ -1,0 +1,155 @@
+{
+  "id": "kap10csvstolper1",
+  "name": "Kap10 03 CSV Stolpersteine (Trennzeichen, BOM, Text statt Zahl)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "681bfea1-2e56-561c-92a1-cd3e5304d8aa",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/umsatz-november.csv",
+        "options": {}
+      },
+      "id": "9dcc3ff0-c93d-50a2-9adc-334e5ddac737",
+      "name": "CSV lesen",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {},
+        "binaryPropertyName": "data"
+      },
+      "id": "51e93054-6b42-508b-bb5a-7d372963f3e7",
+      "name": "Ohne Einstellungen",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        -200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "delimiter": ";"
+        },
+        "binaryPropertyName": "data"
+      },
+      "id": "74b3b656-2432-5431-ae61-5f9c70d0187a",
+      "name": "Semikolon ohne BOM-Option",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "delimiter": ";",
+          "enableBOM": true
+        },
+        "binaryPropertyName": "data"
+      },
+      "id": "73b0df5f-6fac-5a6f-9391-07621915ec8b",
+      "name": "Semikolon mit BOM-Option",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "sum",
+              "field": "Betrag"
+            }
+          ]
+        },
+        "fieldsToSplitBy": "Filiale",
+        "options": {}
+      },
+      "id": "ba5643e8-0bd8-50ba-ac3e-411ae57d02a5",
+      "name": "Summe ohne Umwandlung",
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        200
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "CSV lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CSV lesen": {
+      "main": [
+        [
+          {
+            "node": "Ohne Einstellungen",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Semikolon ohne BOM-Option",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Semikolon mit BOM-Option",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Semikolon mit BOM-Option": {
+      "main": [
+        [
+          {
+            "node": "Summe ohne Umwandlung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

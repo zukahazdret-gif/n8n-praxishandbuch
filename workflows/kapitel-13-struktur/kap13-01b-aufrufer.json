@@ -1,0 +1,163 @@
+{
+  "id": "kap13aufrufer001",
+  "name": "Kap13 Aufrufer (Run once with all items)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b8ce8ccc-4a89-566e-bd0e-3e859813a846",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"positionen\": [\n    { \"artikel\": \"Kabel\", \"menge\": 3, \"einzelpreis\": 4.5 },\n    { \"artikel\": \"Stecker\", \"menge\": 10, \"einzelpreis\": 0.8 },\n    { \"artikel\": \"Lampe\", \"menge\": 1, \"einzelpreis\": 39 }\n  ]\n}",
+        "options": {}
+      },
+      "id": "40ad2575-bb5b-5236-908a-752b458b0150",
+      "name": "Positionen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "positionen",
+        "include": "noOtherFields",
+        "options": {}
+      },
+      "id": "71951448-36fa-526f-8b20-ffc5a37ab814",
+      "name": "Einzeln",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kap13subrechnung"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "artikel": "={{ $json.artikel }}",
+            "menge": "={{ $json.menge }}",
+            "einzelpreis": "={{ $json.einzelpreis }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "artikel",
+              "displayName": "artikel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "menge",
+              "displayName": "menge",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "einzelpreis",
+              "displayName": "einzelpreis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "35eb12e9-6598-5062-afe9-47b63becb8cf",
+      "name": "Betrag holen",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Rechnung\nHolt je Position den Betrag aus dem Unterworkflow **Kap13 Unterworkflow Betrag rechnen**.\nFelder: artikel, menge, einzelpreis.",
+        "height": 180,
+        "width": 420
+      },
+      "id": "88e83ebd-dc18-564c-9758-6fcd42dc2d67",
+      "name": "Notiz",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        -240
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Positionen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Positionen": {
+      "main": [
+        [
+          {
+            "node": "Einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einzeln": {
+      "main": [
+        [
+          {
+            "node": "Betrag holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

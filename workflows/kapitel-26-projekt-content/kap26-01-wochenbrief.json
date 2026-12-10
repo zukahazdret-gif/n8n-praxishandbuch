@@ -1,0 +1,614 @@
+{
+  "id": "kap26wochenbrief",
+  "name": "Kap26 Content-Pipeline Wochenbrief",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c2601000-0000-4000-8000-000000000001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "c2601000-0000-4000-8000-000000000002",
+      "name": "Montag 7 Uhr",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Die Quellen des Wochenbriefs, eine pro Item\nreturn [\n  { json: { quelle: 'handwerk.com',\n    url: 'https://www.handwerk.com/rss.xml' } },\n  { json: { quelle: 'heise Security',\n    url: 'https://www.heise.de/security/rss/news-atom.xml' } },\n  { json: { quelle: 'netzpolitik.org',\n    url: 'https://netzpolitik.org/feed/' } }\n];"
+      },
+      "id": "c2601000-0000-4000-8000-000000000003",
+      "name": "Quellen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {}
+      },
+      "id": "c2601000-0000-4000-8000-000000000004",
+      "name": "Feed lesen",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c2601000-0000-4000-8000-0000000000a1",
+              "name": "quelle",
+              "value": "={{ $('Quellen').item.json.quelle }}",
+              "type": "string"
+            },
+            {
+              "id": "c2601000-0000-4000-8000-0000000000a2",
+              "name": "titel",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "c2601000-0000-4000-8000-0000000000a3",
+              "name": "link",
+              "value": "={{ $json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "c2601000-0000-4000-8000-0000000000a4",
+              "name": "datum",
+              "value": "={{ $json.isoDate }}",
+              "type": "string"
+            },
+            {
+              "id": "c2601000-0000-4000-8000-0000000000a5",
+              "name": "auszug",
+              "value": "={{ ($json.contentSnippet || '').slice(0, 1500) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c2601000-0000-4000-8000-000000000005",
+      "name": "Meldung",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c2601000-0000-4000-8000-0000000000b1",
+              "leftValue": "={{ $json.datum }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              },
+              "rightValue": "={{ $now.minus({ days: 7 }).toISO() }}"
+            },
+            {
+              "id": "c2601000-0000-4000-8000-0000000000b2",
+              "leftValue": "={{ ($json.titel + ' ' + $json.auszug).toLowerCase() }}",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              },
+              "rightValue": "handwerk|betrieb|ki |künstliche intelligenz|sicherheit|lücke|update|phishing|datenschutz|digital"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c2601000-0000-4000-8000-000000000006",
+      "name": "Woche und Thema",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "datum",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c2601000-0000-4000-8000-000000000007",
+      "name": "Neueste zuerst",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "maxItems": 8
+      },
+      "id": "c2601000-0000-4000-8000-000000000008",
+      "name": "Höchstens 8",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Titel: {{ $json.titel }}\nQuelle: {{ $json.quelle }}\n\n{{ $json.auszug }}",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "SystemMessagePromptTemplate",
+              "message": "Fasse die Meldung in höchstens zwei sachlichen Sätzen auf Deutsch zusammen. Verwende nur Angaben aus Titel und Text. Erfinde nichts dazu und nenne keine Firmen, Personen oder Zahlen, die dort nicht stehen. Ist der Text schon kurz, gib ihn fast wörtlich wieder. Keine Wertung, keine Einleitung."
+            }
+          ]
+        },
+        "batching": {
+          "batchSize": 1
+        }
+      },
+      "id": "c2601000-0000-4000-8000-000000000009",
+      "name": "Zusammenfassen",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1540,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0.2,
+          "think": false
+        }
+      },
+      "id": "c2601000-0000-4000-8000-000000000010",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        240
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c2601000-0000-4000-8000-0000000000c1",
+              "name": "quelle",
+              "value": "={{ $('Höchstens 8').item.json.quelle }}",
+              "type": "string"
+            },
+            {
+              "id": "c2601000-0000-4000-8000-0000000000c2",
+              "name": "titel",
+              "value": "={{ $('Höchstens 8').item.json.titel }}",
+              "type": "string"
+            },
+            {
+              "id": "c2601000-0000-4000-8000-0000000000c3",
+              "name": "link",
+              "value": "={{ $('Höchstens 8').item.json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "c2601000-0000-4000-8000-0000000000c4",
+              "name": "datum",
+              "value": "={{ $('Höchstens 8').item.json.datum }}",
+              "type": "string"
+            },
+            {
+              "id": "c2601000-0000-4000-8000-0000000000c5",
+              "name": "zusammenfassung",
+              "value": "={{ $json.text.trim() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c2601000-0000-4000-8000-000000000011",
+      "name": "Eintrag",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1760,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Baut aus allen Einträgen eine HTML-Mail\nconst esc = (s) => String(s ?? '')\n  .replace(/&/g, '&amp;')\n  .replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;')\n  .replace(/\"/g, '&quot;');\nconst kw = $now.toFormat('W');\nconst teile = $input.all().map(({ json: e }) => {\n  const tag = DateTime.fromISO(e.datum)\n    .setZone('Europe/Zurich')\n    .toFormat('dd.MM.yyyy');\n  return `<h3><a href=\"${esc(e.link)}\">`\n    + `${esc(e.titel)}</a></h3>`\n    + `<p>${esc(e.zusammenfassung)}</p>`\n    + `<p style=\"color:#666\">`\n    + `${esc(e.quelle)}, ${tag}</p>`;\n});\nconst html = '<div style=\"font-family:Arial;'\n  + 'max-width:640px\">'\n  + `<h2>Wochenbrief KW ${kw}</h2>`\n  + '<p>Die wichtigsten Meldungen der Woche,'\n  + ' kurz zusammengefasst.</p>'\n  + teile.join('\\n')\n  + '<p style=\"color:#666\">Zusammenfassungen'\n  + ' mit lokaler KI erstellt und vor dem'\n  + ' Versand geprüft.</p></div>';\nreturn [{ json: {\n  betreff: `Wochenbrief KW ${kw}`,\n  html,\n  anzahl: teile.length\n} }];"
+      },
+      "id": "c2601000-0000-4000-8000-000000000012",
+      "name": "Newsletter bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Wochenbrief <redaktion@holzer.example>",
+        "toEmail": "redaktion@holzer.example",
+        "subject": "=Vorschau: {{ $json.betreff }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "c2601000-0000-4000-8000-000000000013",
+      "name": "Vorschau senden",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2200,
+        0
+      ],
+      "webhookId": "c2601000-0000-4000-8000-0000000000f3",
+      "credentials": {
+        "smtp": {
+          "name": "Kap26 SMTP Redaktion (Test)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "fromEmail": "Wochenbrief <redaktion@holzer.example>",
+        "toEmail": "redaktion@holzer.example",
+        "subject": "=Freigabe: {{ $('Newsletter bauen').first().json.betreff }}",
+        "message": "=Die Vorschau mit {{ $('Newsletter bauen').first().json.anzahl }} Meldungen liegt als eigene Mail im Postfach.\nMit Freigeben geht der Wochenbrief an den Verteiler.",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Freigeben",
+            "disapproveLabel": "Verwerfen"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 1,
+              "resumeUnit": "days"
+            }
+          },
+          "appendAttribution": false
+        }
+      },
+      "id": "c2601000-0000-4000-8000-000000000014",
+      "name": "Freigabe",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2420,
+        0
+      ],
+      "webhookId": "c2601000-0000-4000-8000-0000000000f4",
+      "credentials": {
+        "smtp": {
+          "name": "Kap26 SMTP Redaktion (Test)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c2601000-0000-4000-8000-0000000000d1",
+              "leftValue": "={{ $json.data?.approved }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": false,
+        "options": {}
+      },
+      "id": "c2601000-0000-4000-8000-000000000015",
+      "name": "Freigegeben?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2640,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Schreinerei Holzer <redaktion@holzer.example>",
+        "toEmail": "verteiler@holzer.example",
+        "subject": "={{ $('Newsletter bauen').first().json.betreff }}",
+        "emailFormat": "html",
+        "html": "={{ $('Newsletter bauen').first().json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "c2601000-0000-4000-8000-000000000016",
+      "name": "An Verteiler senden",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2860,
+        -100
+      ],
+      "webhookId": "c2601000-0000-4000-8000-0000000000f6",
+      "credentials": {
+        "smtp": {
+          "name": "Kap26 SMTP Redaktion (Test)"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "c2601000-0000-4000-8000-000000000017",
+      "name": "Nicht senden",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2860,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Quellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montag 7 Uhr": {
+      "main": [
+        [
+          {
+            "node": "Quellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quellen": {
+      "main": [
+        [
+          {
+            "node": "Feed lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Feed lesen": {
+      "main": [
+        [
+          {
+            "node": "Meldung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meldung": {
+      "main": [
+        [
+          {
+            "node": "Woche und Thema",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Woche und Thema": {
+      "main": [
+        [
+          {
+            "node": "Neueste zuerst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Neueste zuerst": {
+      "main": [
+        [
+          {
+            "node": "Höchstens 8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Höchstens 8": {
+      "main": [
+        [
+          {
+            "node": "Zusammenfassen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Zusammenfassen",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zusammenfassen": {
+      "main": [
+        [
+          {
+            "node": "Eintrag",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eintrag": {
+      "main": [
+        [
+          {
+            "node": "Newsletter bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Newsletter bauen": {
+      "main": [
+        [
+          {
+            "node": "Vorschau senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vorschau senden": {
+      "main": [
+        [
+          {
+            "node": "Freigabe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Freigabe": {
+      "main": [
+        [
+          {
+            "node": "Freigegeben?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Freigegeben?": {
+      "main": [
+        [
+          {
+            "node": "An Verteiler senden",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nicht senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Zurich"
+  },
+  "active": false
+}

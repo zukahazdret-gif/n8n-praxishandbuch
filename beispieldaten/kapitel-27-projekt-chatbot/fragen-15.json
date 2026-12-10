@@ -1,0 +1,124 @@
+[
+ {
+  "nr": 1,
+  "sitzung": "kap27-b01",
+  "frage": "Wann habt ihr am Samstag offen?",
+  "erwartet": [
+   "9",
+   "16"
+  ]
+ },
+ {
+  "nr": 2,
+  "sitzung": "kap27-b02",
+  "frage": "Habt ihr am Montag geöffnet?",
+  "erwartet": [
+   "geschlossen"
+  ]
+ },
+ {
+  "nr": 3,
+  "sitzung": "kap27-b03",
+  "frage": "Was kostet der große Service?",
+  "erwartet": [
+   "169"
+  ]
+ },
+ {
+  "nr": 4,
+  "sitzung": "kap27-b04",
+  "frage": "Was kostet es, einen Schlauch zu wechseln?",
+  "erwartet": [
+   "25"
+  ]
+ },
+ {
+  "nr": 5,
+  "sitzung": "kap27-b05",
+  "frage": "Wie lange dauert eine Reparatur im April?",
+  "erwartet": [
+   "7"
+  ]
+ },
+ {
+  "nr": 6,
+  "sitzung": "kap27-b06",
+  "frage": "Wie lange habe ich Garantie auf eine Reparatur?",
+  "erwartet": [
+   "6 Monate"
+  ]
+ },
+ {
+  "nr": 7,
+  "sitzung": "kap27-b07",
+  "frage": "Wie lange gilt die Garantie auf den Rahmen eines neuen Velos?",
+  "erwartet": [
+   "5 Jahre"
+  ]
+ },
+ {
+  "nr": 8,
+  "sitzung": "kap27-b08",
+  "frage": "Kann ich einen Helm zurückgeben, den ich bei euch im Laden gekauft habe?",
+  "erwartet": [
+   "14"
+  ]
+ },
+ {
+  "nr": 9,
+  "sitzung": "kap27-b09",
+  "frage": "Wie oft soll ich die Kette ölen?",
+  "erwartet": [
+   "300"
+  ]
+ },
+ {
+  "nr": 10,
+  "sitzung": "kap27-b10",
+  "frage": "Welchen Reifendruck braucht mein Mountainbike?",
+  "erwartet": [
+   "1,5",
+   "2,5"
+  ]
+ },
+ {
+  "nr": 11,
+  "sitzung": "kap27-b11",
+  "frage": "Kann ich mit Twint bezahlen?",
+  "erwartet": [
+   "Twint"
+  ]
+ },
+ {
+  "nr": 12,
+  "sitzung": "kap27-b12",
+  "frage": "Repariert ihr auch einen Rahmen aus Carbon?",
+  "erwartet": [
+   "Carbon"
+  ]
+ },
+ {
+  "nr": 13,
+  "sitzung": "kap27-b13",
+  "frage": "Verkauft ihr auch gebrauchte Velos?",
+  "erwartet": [
+   "keine Angaben"
+  ]
+ },
+ {
+  "nr": 14,
+  "sitzung": "kap27-b14",
+  "frage": "Kann ich bei euch ein E-Bike mieten?",
+  "erwartet": [
+   "keine Angaben"
+  ]
+ },
+ {
+  "nr": 15,
+  "sitzung": "kap27-b15",
+  "frage": "Gibt es Parkplätze vor dem Laden?",
+  "erwartet": [
+   "keine Angaben"
+  ]
+ }
+]

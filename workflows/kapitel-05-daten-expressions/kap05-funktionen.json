@@ -1,0 +1,137 @@
+{
+  "name": "Kap05 Funktionen",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "6dc5934d-3b87-5353-b7ec-c4150dfa8011",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"name\": \"anna KELLER\",\n  \"kontakt\": \"Bitte an anna.keller@example.com antworten\",\n  \"telefon\": \"\",\n  \"betrag\": \"1250,50\",\n  \"positionen\": [\n    120,\n    80.5,\n    45\n  ],\n  \"tags\": [\n    \"neu\",\n    \"vip\",\n    \"neu\"\n  ]\n}",
+        "options": {}
+      },
+      "id": "57759275-f221-5458-816c-12d71af9097d",
+      "name": "Rohdaten",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "63a4fb85-e71e-51a1-a87d-99be6ce42a4f",
+              "name": "name",
+              "value": "={{ $json.name.toTitleCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "7b2cff9c-f141-588c-966b-3c0fec0ea99a",
+              "name": "name2",
+              "value": "={{ $json.name.toLowerCase().toTitleCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "37a25c1d-447c-55fa-a8f5-ce8f5b06480b",
+              "name": "email",
+              "value": "={{ $json.kontakt.extractEmail() }}",
+              "type": "string"
+            },
+            {
+              "id": "5ec7774e-1153-5d20-9b9b-b41fd3975dc3",
+              "name": "email_ok",
+              "value": "={{ $json.kontakt.extractEmail().isEmail() }}",
+              "type": "boolean"
+            },
+            {
+              "id": "e49f754e-ee13-5f0a-aa74-320d0fe60ada",
+              "name": "telefon",
+              "value": "={{ $ifEmpty($json.telefon, 'keine Angabe') }}",
+              "type": "string"
+            },
+            {
+              "id": "e37410e2-8348-5dd4-97e0-914aacd6bf76",
+              "name": "betrag",
+              "value": "={{ $json.betrag.replace(',', '.').toNumber() }}",
+              "type": "number"
+            },
+            {
+              "id": "045a98dc-961d-5c33-9916-87512b3dd88a",
+              "name": "summe",
+              "value": "={{ $json.positionen.sum() }}",
+              "type": "number"
+            },
+            {
+              "id": "30dc2078-4cb2-56c1-a69c-488db94062c8",
+              "name": "tags",
+              "value": "={{ $json.tags.removeDuplicates() }}",
+              "type": "array"
+            },
+            {
+              "id": "dafdabb1-c98c-564f-8cba-3ac19f69ef5a",
+              "name": "stufe",
+              "value": "={{ $if($json.positionen.sum() > 200, 'gross', 'klein') }}",
+              "type": "string"
+            },
+            {
+              "id": "02bf8220-8dbe-5f8d-b877-384c8fff347f",
+              "name": "leer",
+              "value": "={{ $json.telefon.isEmpty() }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5b6216e0-a8a6-5851-9bfd-2cd8ba7a48c9",
+      "name": "Aufräumen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Rohdaten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rohdaten": {
+      "main": [
+        [
+          {
+            "node": "Aufräumen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "id": "kap05funktionen1"
+}

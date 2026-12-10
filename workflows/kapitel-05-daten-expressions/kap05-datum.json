@@ -1,0 +1,133 @@
+{
+  "name": "Kap05 Datum",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "47c4d20e-77fa-5f87-aaf8-5a41e483ddc4",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"datum\": \"2026-11-20\",\n  \"eingang\": \"03.12.2026\"\n}",
+        "options": {}
+      },
+      "id": "01b1fbfc-5cb8-5fb0-aa84-a5e1ea3b086c",
+      "name": "Rechnung",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "302f94eb-e0bf-558c-b6a1-f520f96e5d69",
+              "name": "heute",
+              "value": "={{ $now.toFormat('dd.MM.yyyy') }}",
+              "type": "string"
+            },
+            {
+              "id": "6a1d6b70-047c-5fb4-9fa5-26dc0a1c16d4",
+              "name": "zeitzone",
+              "value": "={{ $now.zoneName }}",
+              "type": "string"
+            },
+            {
+              "id": "6c99a5db-342c-5223-b835-abec46a626c3",
+              "name": "faellig",
+              "value": "={{ $json.datum.toDateTime()\n   .plus(30, 'days').format('dd.MM.yyyy') }}",
+              "type": "string"
+            },
+            {
+              "id": "0940c830-cd1c-5a71-9839-ba5bef274f7a",
+              "name": "faellig_luxon",
+              "value": "={{ $json.datum.toDateTime().plus({days: 30}).toISODate() }}",
+              "type": "string"
+            },
+            {
+              "id": "9fb6895a-0acc-5377-970b-d2ecd5bf0c74",
+              "name": "tage_offen",
+              "value": "={{ $today.diff($json.datum.toDateTime(), 'days').days }}",
+              "type": "number"
+            },
+            {
+              "id": "f51d44b0-5aa3-5e43-8770-cc1dd414f2aa",
+              "name": "eingang_iso",
+              "value": "={{ DateTime.fromFormat($json.eingang, 'dd.MM.yyyy')\n   .toISODate() }}",
+              "type": "string"
+            },
+            {
+              "id": "eb496222-e7fb-5c13-bc36-8d0b4c978f68",
+              "name": "wochentag",
+              "value": "={{ $now.setLocale('de').toFormat('cccc, d. MMMM yyyy') }}",
+              "type": "string"
+            },
+            {
+              "id": "10ebba21-fb76-5117-9bd5-8032112a7bd5",
+              "name": "vor_7_tagen",
+              "value": "={{ $today.minus({days: 7}).toFormat('dd.MM.yyyy') }}",
+              "type": "string"
+            },
+            {
+              "id": "2824f424-3fc6-544b-9b64-013ff9ddd4f4",
+              "name": "als_text",
+              "value": "=Heute ist {{ $now }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "id": "59d37550-d073-5cbe-b35b-626d36a6279c",
+      "name": "Datum rechnen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Rechnung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rechnung": {
+      "main": [
+        [
+          {
+            "node": "Datum rechnen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Zurich"
+  },
+  "active": false,
+  "id": "kap05datumzeit01"
+}

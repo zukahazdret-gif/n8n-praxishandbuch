@@ -1,0 +1,141 @@
+{
+  "id": "kap11pyfreigabe1",
+  "name": "Kap11 10 Python: Module freigeben",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "fec8c53c-3682-5267-9c20-6c0cc9aa086e",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"zeilen\": [\n    {\n      \"filiale\": \"Aarau\",\n      \"betrag\": 84.0\n    },\n    {\n      \"filiale\": \"Baden\",\n      \"betrag\": 54.0\n    },\n    {\n      \"filiale\": \"Zürich\",\n      \"betrag\": 68.0\n    },\n    {\n      \"filiale\": \"Aarau\",\n      \"betrag\": 93.5\n    },\n    {\n      \"filiale\": \"Baden\",\n      \"betrag\": 72.6\n    },\n    {\n      \"filiale\": \"Zürich\",\n      \"betrag\": 42.0\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "a61cac30-a39b-5944-b382-81c64742b84a",
+      "name": "Umsätze",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "zeilen",
+        "include": "noOtherFields",
+        "options": {}
+      },
+      "id": "6798eb0c-eceb-5c51-8776-66cdfee3342b",
+      "name": "Aufteilen",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "import json\nimport statistics\nfrom datetime import date\n\nbetraege = [i[\"json\"][\"betrag\"] for i in _items]\nreturn [{\"json\": {\n    \"anzahl\": len(betraege),\n    \"mittelwert\": round(statistics.mean(betraege), 2),\n    \"median\": statistics.median(betraege),\n    \"stand\": date.today().isoformat(),\n    \"als_json\": json.dumps(betraege),\n}}]"
+      },
+      "id": "9270cb63-b3d7-5c78-b0c7-6d1467908822",
+      "name": "Standardmodule",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        -200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "import os\nreturn [{\"json\": {\"ordner\": os.getcwd()}}]"
+      },
+      "id": "c0e4212c-2edd-509c-a58f-78f93f447c8c",
+      "name": "Modul os",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "import pandas as pd\n\ndf = pd.DataFrame([i[\"json\"] for i in _items])\nsummen = df.groupby(\"filiale\")[\"betrag\"].sum()\nreturn [\n    {\"json\": {\"filiale\": f, \"summe\": round(float(s), 2)}}\n    for f, s in summen.items()\n]"
+      },
+      "id": "6cfbb2bf-96f9-50da-b054-15212bf71eef",
+      "name": "pandas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        200
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Umsätze",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Umsätze": {
+      "main": [
+        [
+          {
+            "node": "Aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufteilen": {
+      "main": [
+        [
+          {
+            "node": "Standardmodule",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Modul os",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "pandas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

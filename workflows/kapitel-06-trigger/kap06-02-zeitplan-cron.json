@@ -1,0 +1,78 @@
+{
+  "id": "kap06zeitplancro",
+  "name": "Kap06 Zeitplan Cron alle 15 Sekunden",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/15 * * * * *"
+            }
+          ]
+        }
+      },
+      "id": "392d5a1b-3683-54ae-bcff-015164bdbd03",
+      "name": "Cron alle 15 Sekunden",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fd0c0705-a6d8-5e6c-aca1-9545a0a2a271",
+              "name": "uhrzeit",
+              "value": "={{ $json.Hour }}:{{ $json.Minute }}:{{ $json.Second }}",
+              "type": "string"
+            },
+            {
+              "id": "48419af4-4a6d-52d1-bc4e-bde04ee49d54",
+              "name": "wochentag",
+              "value": "={{ $json['Day of week'] }}",
+              "type": "string"
+            },
+            {
+              "id": "bef5d3d6-6f78-52d4-bd74-9fdc400bb210",
+              "name": "zeitzone",
+              "value": "={{ $json.Timezone }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f5084e52-36de-5ce5-89c7-ee7db148dec3",
+      "name": "Zeit festhalten",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Cron alle 15 Sekunden": {
+      "main": [
+        [
+          {
+            "node": "Zeit festhalten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

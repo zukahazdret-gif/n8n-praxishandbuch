@@ -1,0 +1,118 @@
+{
+  "id": "kap11bruttojs001",
+  "name": "Kap11 01 Brutto berechnen (JavaScript, je Item)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "7fd3062d-be80-5872-b1b7-481726a302c9",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"positionen\": [\n    {\n      \"artikel\": \"Zopf\",\n      \"netto\": 84.5\n    },\n    {\n      \"artikel\": \"Gipfeli\",\n      \"netto\": 19.95\n    },\n    {\n      \"artikel\": \"Brötli\",\n      \"netto\": 72.6\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "8917f983-be6d-5294-95ec-8e36d82bdfc0",
+      "name": "Positionen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "positionen",
+        "include": "noOtherFields",
+        "options": {}
+      },
+      "id": "98cd1678-05d0-5a9c-8479-1bf48a0bd4d7",
+      "name": "Aufteilen",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Beispielsatz 10 %: trage deinen Satz ein\nconst SATZ = 10;\n// in Rappen bzw. Cent rechnen, dann runden\nconst netto = Math.round($json.netto * 100);\nconst steuer = Math.round(netto * SATZ / 100);\nreturn {\n  json: {\n    ...$json,\n    steuer: steuer / 100,\n    brutto: (netto + steuer) / 100,\n  },\n};",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "c3173b3c-2e36-5ffc-a962-88c2fed4bc70",
+      "name": "Brutto berechnen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    als_kommazahl: 0.1 + 0.2,\n    in_rappen: (10 + 20) / 100,\n  },\n}];"
+      },
+      "id": "b884b5bf-e3a7-510f-9962-0ad098c8dedb",
+      "name": "Kommazahlen-Falle",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Positionen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Positionen": {
+      "main": [
+        [
+          {
+            "node": "Aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufteilen": {
+      "main": [
+        [
+          {
+            "node": "Brutto berechnen",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Kommazahlen-Falle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

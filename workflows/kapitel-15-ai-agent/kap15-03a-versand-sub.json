@@ -1,0 +1,109 @@
+{
+  "id": "kap15versandsub1",
+  "name": "Kap 15 Versandkosten (Sub-Workflow)",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "land",
+              "type": "string"
+            },
+            {
+              "name": "gewicht_kg",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "id": "0d698fbb-7401-5988-ac65-70191ef1fd1a",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "7c893cea-2b27-5db0-988e-f87e2d7267d6",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\"land\": \"DE\", \"gewicht_kg\": 7}",
+        "options": {}
+      },
+      "id": "6254de13-7621-528a-9137-351f7b477e13",
+      "name": "Testdaten",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const preise = { CH: 9, DE: 18, AT: 18 };\nreturn $input.all().map((i) => {\n  const land = String(i.json.land).toUpperCase();\n  const kg = Number(i.json.gewicht_kg);\n  if (!(land in preise)) {\n    return { json: { fehler: 'Kein Versand: ' + land } };\n  }\n  const preis = preise[land] + (kg > 5 ? 6 : 0);\n  return { json: { land, kg, preis_chf: preis } };\n});"
+      },
+      "id": "3cbec24c-45c6-5692-bfa9-c8ee39eea7b0",
+      "name": "Preis berechnen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Preis berechnen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Testdaten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Testdaten": {
+      "main": [
+        [
+          {
+            "node": "Preis berechnen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

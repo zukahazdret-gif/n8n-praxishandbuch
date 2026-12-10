@@ -1,0 +1,91 @@
+{
+  "id": "kap18mcpserver01",
+  "name": "Kap18 MCP-Server Schreinerei",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "bearerAuth",
+        "path": "kap18-werkzeuge",
+        "instructions": "Werkzeuge der Schreinerei Holzer GmbH. Fragen zum Lager immer mit lagerbestand beantworten, Versandkosten mit versandkosten. Nichts schätzen."
+      },
+      "id": "5c0f6e1a-18a1-4c2b-9d01-0a18c0de0001",
+      "name": "MCP Server Trigger",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "a7e2c9d4-18aa-4f0e-b1c2-0a18c0de0002",
+      "credentials": {
+        "httpBearerAuth": {
+          "name": "Kap18 MCP Bearer"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Liefert den Lagerbestand zu einer Artikelnummer, z. B. FS-200.",
+        "language": "javaScript",
+        "jsCode": "const lager = {\n  'FS-200': { name: 'Fensterbeschlag', stueck: 14 },\n  'FS-210': { name: 'Fenstergriff Messing', stueck: 0 },\n  'TG-35': { name: 'Türgriff Edelstahl', stueck: 3 }\n};\nconst nr = String(query.artikelnummer).toUpperCase();\nconst a = lager[nr];\nif (!a) return 'Artikel ' + nr + ' nicht gefunden.';\nreturn a.name + ': ' + a.stueck + ' Stück an Lager.';",
+        "specifyInputSchema": true,
+        "schemaType": "fromJson",
+        "jsonSchemaExample": "{\n  \"artikelnummer\": \"FS-200\"\n}"
+      },
+      "id": "5c0f6e1a-18a1-4c2b-9d01-0a18c0de0003",
+      "name": "lagerbestand",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        -120,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Berechnet die Versandkosten in CHF aus dem Gewicht in Kilogramm.",
+        "language": "javaScript",
+        "jsCode": "const kg = Number(query.gewicht_kg);\nif (!(kg > 0)) {\n  return 'Bitte ein Gewicht über 0 kg angeben.';\n}\nconst chf = kg <= 2 ? 9\n  : kg <= 10 ? 15\n  : 15 + Math.ceil(kg - 10) * 1.5;\nreturn 'Versand für ' + kg + ' kg: CHF ' + chf.toFixed(2);",
+        "specifyInputSchema": true,
+        "schemaType": "fromJson",
+        "jsonSchemaExample": "{\n  \"gewicht_kg\": 3.5\n}"
+      },
+      "id": "5c0f6e1a-18a1-4c2b-9d01-0a18c0de0004",
+      "name": "versandkosten",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        120,
+        220
+      ]
+    }
+  ],
+  "connections": {
+    "lagerbestand": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "versandkosten": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

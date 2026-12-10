@@ -1,0 +1,125 @@
+{
+  "id": "kap06webhookresp",
+  "name": "Kap06 Webhook mit Respond to Webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "kap06-pruefen",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "e09bd8b8-1c3f-54a8-a829-65e2af7dfff7",
+      "name": "Anfrage prüfen",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "de08433d-d03d-5ebf-b2e6-bfbcd7ef8e9d"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "015c7591-21a8-5a08-a42c-8f210c608bfe",
+              "leftValue": "={{ $json.body.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": false,
+        "options": {}
+      },
+      "id": "3181be1e-2878-568c-b2e2-0804d8e24d2b",
+      "name": "E-Mail vorhanden?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"ok\": true,\n  \"meldung\": \"Danke {{ $json.body.name }}, wir melden uns.\"\n}",
+        "options": {}
+      },
+      "id": "e796d48e-b18c-5b3c-9d12-6bb80e4c7d5e",
+      "name": "Bestätigung",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        480,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"ok\": false,\n  \"fehler\": \"Feld email fehlt\"\n}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "81821481-7f80-55dc-a1b7-5bd55727be91",
+      "name": "Fehler melden",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        480,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Anfrage prüfen": {
+      "main": [
+        [
+          {
+            "node": "E-Mail vorhanden?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "E-Mail vorhanden?": {
+      "main": [
+        [
+          {
+            "node": "Bestätigung",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fehler melden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -1,0 +1,74 @@
+{
+  "id": "kap06webhookanf1",
+  "name": "Kap06 Webhook Anfrage",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "kap06-anfrage",
+        "options": {}
+      },
+      "id": "0fcd36ca-c3a8-57f2-89ce-f727100a5c01",
+      "name": "Anfrage empfangen",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "c31cc990-3dff-52b6-bb08-02665d90075a"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0cd02519-3fbe-5d8a-ad4e-cd5e6bfbf547",
+              "name": "name",
+              "value": "={{ $json.body.name }}",
+              "type": "string"
+            },
+            {
+              "id": "afe89612-322d-5b89-9a0e-72dd1fc0c567",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "4c0c990d-5bb4-54ec-ac63-1edb47e925a7",
+              "name": "nachricht",
+              "value": "={{ $json.body.nachricht }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "233b0270-5e0a-566b-b07d-ac17474b8237",
+      "name": "Anfrage aufbereiten",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Anfrage empfangen": {
+      "main": [
+        [
+          {
+            "node": "Anfrage aufbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

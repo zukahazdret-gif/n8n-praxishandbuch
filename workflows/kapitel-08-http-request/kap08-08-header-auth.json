@@ -1,0 +1,55 @@
+{
+  "id": "kap08headerauth1",
+  "name": "Kap08 Generic Credential Header Auth",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "bec1405d-0536-5bd2-9b36-0438ccab1707",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:5678/webhook/kap08-geschuetzt",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "66492beb-fb76-5d9f-8f02-5261453f2d7a",
+      "name": "Mit Schlüssel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Kap08 X-API-Key"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Mit Schlüssel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

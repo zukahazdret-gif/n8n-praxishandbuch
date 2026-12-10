@@ -1,0 +1,139 @@
+{
+  "id": "kap15codetool001",
+  "name": "Kap 15 Agent mit Code Tool",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "2aa117b9-0912-5104-b879-55f66912924f",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"frage\": \"Haben Sie den Fenstergriff FS-210 und den Türgriff TG-35 an Lager?\"\n}",
+        "options": {}
+      },
+      "id": "f70b9962-4ff8-5b85-9d87-8a50836a03f2",
+      "name": "Frage",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.frage }}",
+        "options": {
+          "systemMessage": "Du bist der Assistent der Schreinerei Holzer GmbH. Antworte kurz und auf Deutsch.",
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "75b4a511-2336-57cd-a5a2-8c7df87011f2",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "bd862e40-15d3-5ebf-a0fd-80ec9962df72",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        440,
+        240
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Liefert den Lagerbestand zu einer Artikelnummer, z. B. FS-200.",
+        "language": "javaScript",
+        "jsCode": "const lager = {\n  'FS-200': { name: 'Fensterbeschlag', stueck: 14 },\n  'FS-210': { name: 'Fenstergriff Messing', stueck: 0 },\n  'TG-35': { name: 'Türgriff Edelstahl', stueck: 3 }\n};\nconst nr = String(query.artikelnummer).toUpperCase();\nconst a = lager[nr];\nif (!a) return 'Artikel ' + nr + ' nicht gefunden.';\nreturn a.name + ': ' + a.stueck + ' Stück an Lager.';",
+        "specifyInputSchema": true,
+        "schemaType": "fromJson",
+        "jsonSchemaExample": "{\n  \"artikelnummer\": \"FS-200\"\n}"
+      },
+      "id": "754151e5-b75e-5e55-8922-dee0c51ece57",
+      "name": "lagerbestand",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        880,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "lagerbestand": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Frage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frage": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -1,0 +1,26 @@
+[
+ {
+  "nr": "G1",
+  "sitzung": "kap27-gedaechtnis",
+  "frage": "Was kostet bei euch der E-Bike-Service?",
+  "erwartet": [
+   "189"
+  ]
+ },
+ {
+  "nr": "G2",
+  "sitzung": "kap27-gedaechtnis",
+  "frage": "Ist das Material da schon dabei?",
+  "erwartet": [
+   "zusätzlich"
+  ]
+ },
+ {
+  "nr": "G3",
+  "sitzung": "kap27-gedaechtnis",
+  "frage": "Und wie lange muss ich im Mai darauf warten?",
+  "erwartet": [
+   "7"
+  ]
+ }
+]

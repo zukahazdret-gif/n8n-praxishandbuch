@@ -1,0 +1,85 @@
+{
+  "name": "Kap07 Edit Fields Ignore",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b650bcc8-99b5-5f7f-8428-9a60b2f165de",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"Vorname\": \"anna\",\n  \"Nachname\": \"keller\",\n  \"Betrag\": \"89,50\",\n  \"Newsletter\": \"ja\"\n}",
+        "options": {}
+      },
+      "id": "e623e0f7-c606-5920-8b9a-e88f5c8ccd49",
+      "name": "Formular",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2b035a0f-4b7e-5a36-a49b-bb901a26f93c",
+              "name": "betrag",
+              "value": "={{ $json.Betrag }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {
+          "ignoreConversionErrors": true
+        }
+      },
+      "id": "a1b1bd1a-3aa5-5ff8-b852-6f02160b4af4",
+      "name": "Felder setzen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Formular",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formular": {
+      "main": [
+        [
+          {
+            "node": "Felder setzen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "id": "kap07editignore1"
+}

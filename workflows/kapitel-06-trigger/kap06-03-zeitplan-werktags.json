@@ -1,0 +1,87 @@
+{
+  "id": "kap06werktags001",
+  "name": "Kap06 Werktags um 7.30 Uhr",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "triggerAtHour": 7,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "id": "f0fafc5a-1734-50a9-90fb-b7bf9445e8d8",
+      "name": "Werktags 7.30 Uhr",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fa814bb3-1084-54e9-a52d-da7b46b99461",
+              "name": "uhrzeit",
+              "value": "={{ $json.Hour }}:{{ $json.Minute }}:{{ $json.Second }}",
+              "type": "string"
+            },
+            {
+              "id": "17c0cfd2-97d8-59e4-bfdd-12a5a6985c7c",
+              "name": "wochentag",
+              "value": "={{ $json['Day of week'] }}",
+              "type": "string"
+            },
+            {
+              "id": "adfa51d0-2a7e-5024-beef-f6de50b8da7d",
+              "name": "zeitzone",
+              "value": "={{ $json.Timezone }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f8c23141-c2c5-5407-bfba-c095d7050351",
+      "name": "Zeit festhalten",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Werktags 7.30 Uhr": {
+      "main": [
+        [
+          {
+            "node": "Zeit festhalten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

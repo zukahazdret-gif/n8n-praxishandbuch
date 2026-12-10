@@ -1,0 +1,172 @@
+{
+  "id": "kap15wftool00001",
+  "name": "Kap 15 Agent mit Workflow-Werkzeug",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "ab5ce7c1-7af4-5792-a6d2-36ed8d1e02d8",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"frage\": \"Was kostet der Versand eines Pakets mit 3,5 kg nach Österreich?\"\n}",
+        "options": {}
+      },
+      "id": "106b038f-f26e-5ba4-b4a5-97eb7adeaaa1",
+      "name": "Frage",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.frage }}",
+        "options": {
+          "systemMessage": "Du bist der Assistent der Schreinerei Holzer GmbH. Antworte kurz und auf Deutsch.",
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "de607e8c-3ebc-5973-860e-7d7453c80aea",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "6f642045-a109-5a79-9d54-b59a2a8920f8",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        440,
+        240
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "name": "Ollama lokal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Berechnet die Versandkosten in CHF für ein Paket.",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "kap15versandsub1"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "land": "={{ $fromAI('land', 'Ländercode des Ziellands: CH, DE oder AT', 'string') }}",
+            "gewicht_kg": "={{ $fromAI('gewicht_kg', 'Gewicht des Pakets in kg', 'number') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "land",
+              "displayName": "land",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "gewicht_kg",
+              "displayName": "gewicht_kg",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "5717e680-26b6-58be-a306-32a101b9e784",
+      "name": "versandkosten",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "versandkosten": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Frage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frage": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

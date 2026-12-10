@@ -1,0 +1,183 @@
+{
+  "id": "kap12fehleraus01",
+  "name": "Kap12 On Error mit Fehlerausgang",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c5af1b99-4a9a-5080-88cb-a246566efbcb",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"seiten\": [\n    { \"name\": \"Zustand\", \"url\": \"http://localhost:5678/healthz\" },\n    { \"name\": \"Tippfehler\", \"url\": \"http://localhost:5678/webhook/kap12-gibt-es-nicht\" },\n    { \"name\": \"Bereit\", \"url\": \"http://localhost:5678/healthz/readiness\" }\n  ]\n}",
+        "options": {}
+      },
+      "id": "1e0b7932-4f13-5a20-aa60-137919fc9d06",
+      "name": "Adressen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "seiten",
+        "include": "noOtherFields",
+        "options": {}
+      },
+      "id": "3181f43a-7227-585b-a2b6-8e3f3990daf2",
+      "name": "Einzeln",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {}
+      },
+      "id": "f404f948-1e76-50dd-bf8c-d8f19b11a365",
+      "name": "Seite abrufen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        660,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6fd5af36-1363-5d8c-99fe-1f8513bf8705",
+              "name": "seite",
+              "value": "={{ $('Einzeln').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "e39cb0ad-60ab-5e9d-8043-33247ab8a165",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7878c9ee-17b6-5fdf-a9b6-89916c41da34",
+      "name": "Erfolg",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        900,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f94f2c07-0c30-5c5e-b672-0a7586276d79",
+              "name": "seite",
+              "value": "={{ $('Einzeln').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "02e6f3f4-31a9-5e58-b63e-7619ab92bd32",
+              "name": "meldung",
+              "value": "={{ $json.details.message }}",
+              "type": "string"
+            },
+            {
+              "id": "6b74bac0-7b3b-58f9-9583-0ae8b2ddbe67",
+              "name": "code",
+              "value": "={{ $json.details.httpCode }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0e9b2f42-e265-51d1-9d80-d44e944deef7",
+      "name": "Fehler notieren",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        900,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Adressen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Adressen": {
+      "main": [
+        [
+          {
+            "node": "Einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einzeln": {
+      "main": [
+        [
+          {
+            "node": "Seite abrufen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seite abrufen": {
+      "main": [
+        [
+          {
+            "node": "Erfolg",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fehler notieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
